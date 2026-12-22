@@ -1,0 +1,23 @@
+[
+ {
+  "name": "tile",
+  "finished": true,
+  "error": "",
+  "crashes": 0,
+  "plastic": false
+ },
+ {
+  "name": "coaster",
+  "finished": true,
+  "error": "",
+  "crashes": 0,
+  "plastic": false
+ },
+ {
+  "name": "faceplate",
+  "finished": true,
+  "error": "",
+  "crashes": 0,
+  "plastic": false
+ }
+]

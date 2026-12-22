@@ -6,7 +6,7 @@
    "mm": 1.68,
    "deg": 0.19
   },
-  "printingMoves": 30435,
+  "printingMoves": 29907,
   "meanMm": 0.026,
   "worstMm": 0.03,
   "heightWorstMm": 0.008,
@@ -46,15 +46,15 @@
    "mm": 2.21,
    "deg": 1.54
   },
-  "printingMoves": 1119,
+  "printingMoves": 6309,
   "meanMm": 0.01,
   "worstMm": 0.011,
   "heightWorstMm": 0.002,
   "withoutTouch": {
-   "meanMm": 2.27,
-   "worstMm": 3.39
+   "meanMm": 2.25,
+   "worstMm": 3.42
   },
-  "headChanges": 6,
+  "headChanges": 9,
   "crashes": 0,
   "leastHeadRoomMm": 0.875,
   "fitErrorMm": 0.003
@@ -66,12 +66,12 @@
    "mm": 2.92,
    "deg": -2.2
   },
-  "printingMoves": 10145,
+  "printingMoves": 9969,
   "meanMm": 0.04,
   "worstMm": 0.043,
   "heightWorstMm": 0.029,
   "withoutTouch": {
-   "meanMm": 3.02,
+   "meanMm": 3.01,
    "worstMm": 4.6
   },
   "headChanges": 3,
@@ -106,15 +106,15 @@
    "mm": 1.67,
    "deg": 2.65
   },
-  "printingMoves": 373,
+  "printingMoves": 2103,
   "meanMm": 0.01,
-  "worstMm": 0.01,
+  "worstMm": 0.011,
   "heightWorstMm": 0.026,
   "withoutTouch": {
-   "meanMm": 1.96,
-   "worstMm": 3.59
+   "meanMm": 2,
+   "worstMm": 3.65
   },
-  "headChanges": 2,
+  "headChanges": 3,
   "crashes": 0,
   "leastHeadRoomMm": 0.826,
   "fitErrorMm": 0.014
@@ -126,7 +126,7 @@
    "mm": 2.43,
    "deg": -2.29
   },
-  "printingMoves": 10145,
+  "printingMoves": 9969,
   "meanMm": 0.051,
   "worstMm": 0.053,
   "heightWorstMm": 0.006,
@@ -166,15 +166,15 @@
    "mm": 1.81,
    "deg": 1.48
   },
-  "printingMoves": 373,
+  "printingMoves": 2103,
   "meanMm": 0.047,
   "worstMm": 0.048,
   "heightWorstMm": 0.004,
   "withoutTouch": {
-   "meanMm": 1.98,
-   "worstMm": 2.65
+   "meanMm": 1.95,
+   "worstMm": 2.69
   },
-  "headChanges": 2,
+  "headChanges": 3,
   "crashes": 0,
   "leastHeadRoomMm": 1.234,
   "fitErrorMm": 0.012
@@ -186,7 +186,7 @@
    "mm": 2.71,
    "deg": 0.63
   },
-  "printingMoves": 10145,
+  "printingMoves": 9969,
   "meanMm": 0.021,
   "worstMm": 0.023,
   "heightWorstMm": 0.005,
@@ -226,15 +226,15 @@
    "mm": 2.69,
    "deg": -2.4
   },
-  "printingMoves": 373,
+  "printingMoves": 2103,
   "meanMm": 0.019,
   "worstMm": 0.024,
-  "heightWorstMm": 0.014,
+  "heightWorstMm": 0.015,
   "withoutTouch": {
-   "meanMm": 3.03,
-   "worstMm": 3.58
+   "meanMm": 2.97,
+   "worstMm": 3.63
   },
-  "headChanges": 2,
+  "headChanges": 3,
   "crashes": 0,
   "leastHeadRoomMm": 1.031,
   "fitErrorMm": 0.004
@@ -246,7 +246,7 @@
    "mm": 2.45,
    "deg": 0.31
   },
-  "printingMoves": 10145,
+  "printingMoves": 9969,
   "meanMm": 0.046,
   "worstMm": 0.052,
   "heightWorstMm": 0.026,
@@ -286,15 +286,15 @@
    "mm": 2.12,
    "deg": 1.7
   },
-  "printingMoves": 373,
+  "printingMoves": 2103,
   "meanMm": 0.006,
   "worstMm": 0.009,
   "heightWorstMm": 0.006,
   "withoutTouch": {
-   "meanMm": 2.33,
-   "worstMm": 3
+   "meanMm": 2.28,
+   "worstMm": 3.04
   },
-  "headChanges": 2,
+  "headChanges": 3,
   "crashes": 0,
   "leastHeadRoomMm": 0.782,
   "fitErrorMm": 0.019
@@ -306,7 +306,7 @@
    "mm": 2.96,
    "deg": 2.56
   },
-  "printingMoves": 10145,
+  "printingMoves": 9969,
   "meanMm": 0.006,
   "worstMm": 0.013,
   "heightWorstMm": 0.014,
@@ -346,15 +346,15 @@
    "mm": 2.54,
    "deg": 2.48
   },
-  "printingMoves": 373,
+  "printingMoves": 2103,
   "meanMm": 0.028,
   "worstMm": 0.031,
   "heightWorstMm": 0.018,
   "withoutTouch": {
-   "meanMm": 2.59,
-   "worstMm": 4.52
+   "meanMm": 2.58,
+   "worstMm": 4.58
   },
-  "headChanges": 2,
+  "headChanges": 3,
   "crashes": 0,
   "leastHeadRoomMm": 0.481,
   "fitErrorMm": 0.005
@@ -366,7 +366,7 @@
    "mm": 1.76,
    "deg": -3
   },
-  "printingMoves": 10145,
+  "printingMoves": 9969,
   "meanMm": 0.05,
   "worstMm": 0.061,
   "heightWorstMm": 0.017,
@@ -406,15 +406,15 @@
    "mm": 0.31,
    "deg": -0.27
   },
-  "printingMoves": 373,
+  "printingMoves": 2103,
   "meanMm": 0.013,
   "worstMm": 0.014,
   "heightWorstMm": 0.01,
   "withoutTouch": {
    "meanMm": 0.34,
-   "worstMm": 0.44
+   "worstMm": 0.45
   },
-  "headChanges": 2,
+  "headChanges": 3,
   "crashes": 0,
   "leastHeadRoomMm": 0.869,
   "fitErrorMm": 0.011
@@ -426,7 +426,7 @@
    "mm": 2.94,
    "deg": 1.68
   },
-  "printingMoves": 10145,
+  "printingMoves": 9969,
   "meanMm": 0.035,
   "worstMm": 0.04,
   "heightWorstMm": 0.02,
@@ -466,15 +466,15 @@
    "mm": 1.27,
    "deg": -0.03
   },
-  "printingMoves": 373,
+  "printingMoves": 2103,
   "meanMm": 0.038,
-  "worstMm": 0.039,
+  "worstMm": 0.04,
   "heightWorstMm": 0.018,
   "withoutTouch": {
    "meanMm": 1.27,
    "worstMm": 1.29
   },
-  "headChanges": 2,
+  "headChanges": 3,
   "crashes": 0,
   "leastHeadRoomMm": 0.584,
   "fitErrorMm": 0.005

@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../src/core/check.ts';
-import { area, printable, traceImage } from '../src/core/design.ts';
+import { area, disc, flatten, printable, traceImage } from '../src/core/design.ts';
 import { makeLocateFile, makePrintFile } from '../src/core/index.ts';
+import { parseJob } from '../src/core/job.ts';
+import { spotFile } from '../src/core/locate.ts';
+import { Refusal } from '../src/core/object.ts';
 import { DEFAULTS } from '../src/core/print.ts';
 import { heightAt } from '../src/core/surface.ts';
-import { FACEPLATE, JOBS, PALETTE, PLACE, TILE, measured } from './jobs.ts';
+import { COASTER, FACEPLATE, JOBS, PALETTE, PLACE, TILE, measured } from './jobs.ts';
 import { rosette } from '../src/core/presets.ts';
 
 const m = measured(TILE), print = makePrintFile(TILE, PLACE, m, rosette(44, PALETTE)), locate = makeLocateFile(TILE, PLACE);
@@ -16,6 +19,29 @@ describe('files', () => {
     expect(p.report.problems).toEqual([]);
     expect(p.report.facts.headChanges).toBe(p.toolChanges);
     expect(new Set(p.laid.map((l) => l.layer)).size).toBe(DEFAULTS.layers);
+  });
+
+  it('prints colour n with head n, and leaves a hidden colour out', () => {
+    const d = flatten('two', ['#111111', '#222222', '#333333'], [{ colour: '#222222', paths: [disc(8)] }, { colour: '#333333', paths: [disc(20)] }, { colour: '#111111', paths: [disc(5)] }]);
+    const p = makePrintFile(TILE, PLACE, m, d, { ...DEFAULTS, layers: 1 });
+    expect(p.colours).toEqual(['#111111', null, '#333333']);
+    expect(new Set(p.laid.map((l) => l.tool))).toEqual(new Set([0, 2]));
+    expect(p.report.problems).toEqual([]);
+  });
+
+  it('shows the spot without coming near the plate', () => {
+    const z = [...spotFile(COASTER, PLACE).matchAll(/^G1 .*Z(\S+)/gm)].map((x) => Number(x[1]));
+    expect(Math.min(...z)).toBe(1); expect(spotFile(COASTER, PLACE)).not.toMatch(/ E|PROBE/);
+  });
+
+  it('reads its own job files and refuses broken ones', () => {
+    const job = { version: 1, object: FACEPLATE, place: PLACE, design: rosette(20, PALETTE), settings: DEFAULTS };
+    // The clipping library adds an unused z to every point. The job file reader drops it.
+    const plain = JSON.parse(JSON.stringify(job, (k, v) => (k === 'z' ? undefined : v)));
+    expect(parseJob(JSON.stringify(job))).toEqual(plain);
+    const broken: [string, unknown][] = [['text', 'x'], ['version', { ...job, version: 2 }], ['shape', { ...job, object: { ...FACEPLATE, shape: { kind: 'blob' } } }],
+      ['height', { ...job, object: { ...FACEPLATE, height: '4' } }], ['colour', { ...job, design: { name: 'x', regions: [{ colour: 'red;G28', paths: [] }] } }], ['settings', { ...job, settings: { layers: 40 } }]];
+    for (const [what, j] of broken) expect(() => parseJob(typeof j === 'string' ? j : JSON.stringify(j)), what).toThrow(Refusal);
   });
 
   it('covers each colour with the right amount of plastic', () => {

@@ -1,5 +1,5 @@
 import { CHOICE, U1 } from './machine.ts';
-import { Refusal, edgeDistance, platePoint, toBed, toObject, type ObjectSpec, type Placement, type Point, type Pose } from './object.ts';
+import { Refusal, checkObject, edgeDistance, platePoint, toBed, toObject, type ObjectSpec, type Placement, type Point, type Pose } from './object.ts';
 import { heightAt, type Surface } from './surface.ts';
 import { planTouches } from './touches.ts';
 import { readAnswers, type Answers } from './solve.ts';
@@ -51,6 +51,24 @@ export function homing(object: ObjectSpec, place: Placement): string[] {
     'BED_MESH_CLEAR',
     'G90',
   ];
+}
+
+/**
+ * Optional step before the first: with the bed empty, the nozzle hovers 1 mm over the plate at four points on the
+ * outline, ten seconds each, so you can mark them with tape.
+ */
+export function spotFile(object: ObjectSpec, place: Placement): string {
+  checkObject(object, place);
+  const { shape } = object;
+  const points = shape.kind === 'circle'
+    ? [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([x, y]) => ({ x: (x! * shape.diameter) / 2, y: (y! * shape.diameter) / 2 }))
+    : [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x: (x! * shape.width) / 2, y: (y! * shape.depth) / 2 }));
+  return [
+    '; PrintOnto step 0: show where the object goes. Run it with NOTHING on the bed.', `; job ${jobName(object, place)}`,
+    ...homing(object, place), 'G1 Z20 F1200',
+    ...points.flatMap((p) => [`G1 ${xy(toBed(place, p))} F9000`, 'G1 Z1 F1200', 'G4 P10000', 'G1 Z20 F1200']),
+    'G1 Z100 F1200', 'PARK_EXTRUDER', 'TURN_OFF_HEATERS', 'M84', '',
+  ].join('\n');
 }
 
 /** Step 1: the file that touches the object. It never extrudes. */

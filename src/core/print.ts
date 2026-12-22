@@ -24,7 +24,13 @@ export const DEFAULTS: Settings = { layers: 3, layerHeight: 0.2, lineWidth: 0.45
 
 /** A stretch of plastic in object coordinates, kept for the preview and for checking where it lands. */
 export type Laid = { tool: number; layer: number; line: Point[] };
-export type Print = { gcode: string; laid: Laid[]; colours: string[]; tooThin: number; grams: number; minutes: number; toolChanges: number; relief: number; slope: number };
+export type Print = {
+  gcode: string;
+  laid: Laid[];
+  /** Colour of each head. A head that prints nothing is null. */
+  colours: (string | null)[];
+  tooThin: number; grams: number; minutes: number; toolChanges: number; relief: number; slope: number;
+};
 
 export function checkSettings(s: Settings): void {
   const bad = (what: string) => { throw new Refusal('settings', what); };
@@ -56,7 +62,7 @@ export function printFile(object: ObjectSpec, place: Placement, found: Found, su
     '; PrintOnto step 2: print on the object. Only valid while the object stays where step 1 found it.',
     `; job ${job}`,
     `; object at X${n(pose.x)} Y${n(pose.y)}, turned ${n(pose.deg)} degrees`,
-    ...design.regions.map((r, i) => `; head ${i + 1}: ${r.colour}`),
+    ...design.regions.flatMap((r, i) => (r.paths.length ? [`; head ${i + 1}: ${r.colour}`] : [])),
     ...homing(object, place),
     `SET_PRINT_STATS_INFO TOTAL_LAYER=${layers} CURRENT_LAYER=0`,
     `RESPOND TYPE=echo MSG="PrintOnto ${job} checking that the object has not moved"`,
@@ -106,7 +112,7 @@ export function printFile(object: ObjectSpec, place: Placement, found: Found, su
   }
   out.push(`G1 Z${n(lift)} F1200`, 'M107', 'PRINT_END', '');
   return {
-    gcode: out.join('\n'), laid, colours: design.regions.map((r) => r.colour), tooThin, toolChanges, relief, slope,
+    gcode: out.join('\n'), laid, colours: design.regions.map((r) => (r.paths.length ? r.colour : null)), tooThin, toolChanges, relief, slope,
     grams: filament * Math.PI * (U1.filamentDiameter / 20) ** 2 * 0.1 * 1.24,
     minutes: 4 + seconds / 60,
   };

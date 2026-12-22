@@ -26,16 +26,20 @@ export function printable(object: ObjectSpec, edge: number): PathsD {
   return holes.length ? differenceD(outline, holes, FillRule.NonZero, PRECISION) : outline;
 }
 
-/** Paints layers over each other. Each spot keeps only its top colour, so no two colours overlap. */
-export function flatten(name: string, layers: Region[]): Design {
-  const regions = new Map<string, PathsD>();
+/**
+ * Paints layers over each other. Each spot keeps only its top colour, so no two colours overlap.
+ * Colour number n is printed by head n, so a colour stays in the list even if nothing of it can be seen.
+ */
+export function flatten(name: string, palette: readonly string[], layers: Region[]): Design {
+  const seen = palette.map((): PathsD => []);
   let covered: PathsD = [];
   for (const l of [...layers].reverse()) {
-    const seen = covered.length ? differenceD(l.paths, covered, FillRule.NonZero, PRECISION) : unionD(l.paths, [], FillRule.NonZero, PRECISION);
-    regions.set(l.colour, unionD(regions.get(l.colour) ?? [], seen, FillRule.NonZero, PRECISION));
+    const top = covered.length ? differenceD(l.paths, covered, FillRule.NonZero, PRECISION) : unionD(l.paths, [], FillRule.NonZero, PRECISION);
+    const head = palette.indexOf(l.colour);
+    seen[head] = unionD(seen[head]!, top, FillRule.NonZero, PRECISION);
     covered = unionD(covered, l.paths, FillRule.NonZero, PRECISION);
   }
-  return { name, regions: [...regions].reverse().map(([colour, paths]) => ({ colour, paths })) };
+  return { name, regions: palette.map((colour, i) => ({ colour, paths: seen[i]! })) };
 }
 
 export type Fitted = {
@@ -49,14 +53,14 @@ export function fitDesign(object: ObjectSpec, design: Design, edge: number, line
   if (design.regions.length > 4) throw new Refusal('colours', 'The U1 has four heads, so a design can have four colours at most.');
   const allowed = printable(object, edge);
   let all = 0, kept = 0;
-  const regions = design.regions.flatMap(({ colour, paths }) => {
+  const regions = design.regions.map(({ colour, paths }) => {
     const inside = intersectD(paths, allowed, FillRule.NonZero, PRECISION);
     all += area(inside);
     const drawable = grow(grow(inside, -lineWidth / 2), lineWidth / 2);
     kept += Math.min(area(inside), area(drawable));
-    return area(drawable) > 0.5 ? [{ colour, paths: inside }] : [];
+    return { colour, paths: area(drawable) > 0.5 ? inside : [] };
   });
-  if (!regions.length) throw new Refusal('empty', 'Nothing in this design is large enough to print on this object.');
+  if (!regions.some((r) => r.paths.length)) throw new Refusal('empty', 'Nothing in this design is large enough to print on this object.');
   return { design: { name: design.name, regions }, tooThin: all ? 1 - kept / all : 0 };
 }
 

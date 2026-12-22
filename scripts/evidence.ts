@@ -1,9 +1,11 @@
 /**
- * Makes every measured number in docs/EVAL.md. Run: npm run evidence   (needs the Docker image, about a minute and a half)
+ * Makes every measured number in docs/EVAL.md. Run: npm run evidence   (jobs, mishaps and spot need the Docker image)
+ * One part only: npm run evidence -- jobs | mishaps | spot | accuracy | limits | report
  * Results are the same on every run, because all random choices start from fixed seeds.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { measure, makeLocateFile, makePrintFile, type Measured } from '../src/core/index.ts';
+import { spotFile } from '../src/core/locate.ts';
 import { DEG, Refusal, reach, type ObjectSpec, type Placement } from '../src/core/object.ts';
 import { DEFAULTS, type Print } from '../src/core/print.ts';
 import { USUAL, seeded, virtualConsole, type Truth } from '../src/core/virtual.ts';
@@ -112,17 +114,87 @@ function study(runs: number, name: string, object: ObjectSpec, change: (t: Truth
   };
 }
 
+// --- 4. The file that shows where the object goes ------------------------------------------------------------------------
+async function spot() {
+  const results = await runFirmware(JOBS.map((j, i) => {
+    const f = job(j.name, spotFile(j.object, PLACE), j.object, world(300 + i, PLACE));
+    f.truth.pose = { x: 1000, y: 1000, deg: 0 };   // nothing on the bed
+    return f;
+  }));
+  return results.map((r) => ({ name: r.name, finished: r.finished, error: r.error, crashes: r.crashes.length, plastic: r.moves.some((m) => m[3] > 0 && m[1] < 250) }));
+}
+
+const accuracyStudy = () => ({ accuracy: JOBS.map((j) => study(3000, j.name, j.object)) });
+function limits() {
+  return {
+    sweep: [0.005, 0.01, 0.02, 0.03, 0.05, 0.1].map((side) => ({ sideNoiseMm: side, ...study(400, 'tile', TILE, (t) => ({ ...t, noise: { side, top: side / 2 } })) })),
+    slides: [0, 0.005, 0.01, 0.02, 0.03, 0.05].map((slide) => ({ slidePerTouchMm: slide, ...study(400, 'tile', TILE, (t) => ({ ...t, slide })) })),
+    tilts: [0, 0.2, 0.4, 0.6, 0.8].map((tiltX) => ({ tiltMm: tiltX, ...study(400, 'tile', TILE, (t) => ({ ...t, top: { dome: 0, tiltX, tiltY: 0 } })) })),
+  };
+}
+
+// --- 5. docs/EVAL.md, written from the files above --------------------------------------------------------------------------
+function report() {
+  const read = <T>(name: string): T => JSON.parse(readFileSync(`${OUT}${name}.json`, 'utf8')) as T;
+  const jobs = read<Awaited<ReturnType<typeof wholeJobs>>>('firmware-jobs'), wrong = read<Awaited<ReturnType<typeof mishaps>>>('mishaps');
+  const spots = read<Awaited<ReturnType<typeof spot>>>('spot'), { accuracy } = read<ReturnType<typeof accuracyStudy>>('accuracy'), a = read<ReturnType<typeof limits>>('limits');
+  const table = (head: string[], rows: (string | number)[][]) => [head, head.map(() => '---'), ...rows].map((r) => `| ${r.join(' | ')} |`).join('\n');
+  const most = (f: (j: (typeof jobs)[number]) => number) => Math.max(...jobs.map(f)), sum = (f: (j: (typeof jobs)[number]) => number) => jobs.reduce((s, j) => s + f(j), 0);
+  const kept = (refused: Record<string, number>, runs: number) => runs - Object.values(refused).reduce((x, y) => x + y, 0);
+  const rows = (list: ((typeof a.sweep)[number] | (typeof a.slides)[number] | (typeof a.tilts)[number])[], key: string) =>
+    list.map((s) => { const k = kept(s.refused, s.runs); return [(s as unknown as Record<string, number>)[key]!, `${k} of ${s.runs}`, k ? s.meanMm : 'none', k ? s.worstMm : 'none']; });
+  writeFileSync(new URL('../docs/EVAL.md', import.meta.url).pathname, `# Test results
+
+This page is written by \`npm run evidence\` from the files in [evidence](evidence). Do not edit it by hand.
+
+**All of this is simulation. Nothing here was printed on a real U1.** The firmware is Snapmaker's own. The object, the nozzle that touches it and the errors of both are ours. [TESTERS.md](TESTERS.md) lists what only a real printer can answer.
+
+## Whole jobs through Snapmaker's firmware
+
+${jobs.length} jobs. Each one runs the touch file in the firmware, solves the position from the console text the firmware wrote, makes the print file and runs that in the firmware too. Position, angle, size, height, tilt, dome, nozzle shape and head offsets are drawn at random, and the solver never sees them.
+
+- Finished: ${jobs.length} of ${jobs.length}. Crashes of nozzle or head body: ${sum((j) => j.crashes)}.
+- Worst place error of any of the ${sum((j) => j.printingMoves).toLocaleString('en')} printed moves: ${most((j) => j.worstMm)} mm.
+- Worst height error: ${most((j) => j.heightWorstMm)} mm.
+- Least room under the head body: ${Math.min(...jobs.map((j) => j.leastHeadRoomMm))} mm.
+- The same prints without touching first would have been off by ${(sum((j) => j.withoutTouch.meanMm) / jobs.length).toFixed(1)} mm on average.
+
+${table(['Job', 'Put down off by', 'Mean error (mm)', 'Worst error (mm)', 'Worst height error (mm)', 'Mean error without touching (mm)'], jobs.map((j) => [j.name, `${j.placedOff.mm} mm, ${j.placedOff.deg}°`, j.meanMm, j.worstMm, j.heightWorstMm, j.withoutTouch.meanMm]))}
+
+A round object has no angle, so its design is compared after turning it to match.
+
+## When something goes wrong
+
+${table(['The object was', 'File', 'What happened', 'Plastic on the object', 'Crashes'], wrong.map((w) => [w.what === 'moved 0 mm to the right' ? 'left alone' : w.what, w.file, w.outcome, w.plasticOnObject ? 'yes' : 'no', w.crashes]))}
+
+## The file that shows the spot
+
+${table(['Object', 'Finished', 'Crashes', 'Plastic pushed out over the plate'], spots.map((s) => [s.name, s.finished ? 'yes' : 'no', s.crashes, s.plastic ? 'yes' : 'no']))}
+
+## Accuracy over many placements
+
+No firmware here, only the solver and the virtual object, because this needs thousands of tries. The error is measured at the point of the object furthest from its middle.
+
+${table(['Object', 'Placements', 'Mean (mm)', '95% are below (mm)', 'Worst (mm)', 'Mean without touching (mm)'], accuracy.map((x) => [x.name, x.runs, x.meanMm, x.p95Mm, x.worstMm, x.withoutTouch.meanMm]))}
+
+### Where it stops working
+
+These start from the usual errors and make one of them larger. "Accepted" means the app was willing to print. The other placements were refused.
+
+${table(['Side touch noise (mm)', 'Accepted', 'Mean (mm)', 'Worst (mm)'], rows(a.sweep, 'sideNoiseMm'))}
+
+${table(['Object slides per side touch (mm)', 'Accepted', 'Mean (mm)', 'Worst (mm)'], rows(a.slides, 'slidePerTouchMm'))}
+
+${table(['Tilt of the top (mm)', 'Accepted', 'Mean (mm)', 'Worst (mm)'], rows(a.tilts, 'tiltMm'))}
+`);
+  return 'docs/EVAL.md';
+}
+
+const parts: Record<string, [file: string, make: () => unknown]> = { jobs: ['firmware-jobs', wholeJobs], mishaps: ['mishaps', mishaps], spot: ['spot', spot], accuracy: ['accuracy', accuracyStudy], limits: ['limits', limits] };
+const wanted = process.argv.slice(2);
 const started = Date.now();
-const [jobs, wrong] = await Promise.all([wholeJobs(), mishaps()]);
-save('firmware-jobs', jobs);
-save('mishaps', wrong);
-const accuracy = JOBS.map((j) => study(3000, j.name, j.object));
-const sweep = [0.005, 0.01, 0.02, 0.03, 0.05, 0.1].map((side) => ({ sideNoiseMm: side, ...study(400, 'tile', TILE, (t) => ({ ...t, noise: { side, top: side / 2 } })) }));
-const slides = [0, 0.005, 0.01, 0.02, 0.03, 0.05].map((slide) => ({ slidePerTouchMm: slide, ...study(400, 'tile', TILE, (t) => ({ ...t, slide })) }));
-const tilts = [0, 0.2, 0.4, 0.6, 0.8].map((tiltX) => ({ tiltMm: tiltX, ...study(400, 'tile', TILE, (t) => ({ ...t, top: { dome: 0, tiltX, tiltY: 0 } })) }));
-save('accuracy', { accuracy, sweep, slides, tilts });
-console.table(jobs.map(({ withoutTouch, placedOff, ...j }) => ({ ...j, off: placedOff.mm, blind: withoutTouch.meanMm })));
-console.table(wrong);
-console.table(accuracy.map(({ withoutTouch, refused, ...a }) => ({ ...a, blind: withoutTouch.meanMm, refused: JSON.stringify(refused) })));
-for (const s of [sweep, slides, tilts]) console.table(s.map(({ withoutTouch, refused, name, ...a }) => ({ ...a, refused: JSON.stringify(refused) })));
-console.log(`${((Date.now() - started) / 1000).toFixed(0)} s`);
+await Promise.all(Object.entries(parts).filter(([k]) => !wanted.length || wanted.includes(k)).map(async ([k, [file, make]]) => {
+  save(file, await make());
+  console.log(`${k}: ${((Date.now() - started) / 1000).toFixed(0)} s`);
+}));
+if (!wanted.length || wanted.includes('report')) console.log(report());

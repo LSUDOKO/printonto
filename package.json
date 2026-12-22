@@ -5,21 +5,29 @@
   "type": "module",
   "license": "GPL-3.0-only",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=20"
   },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:site": "tsx scripts/site-check.ts",
+    "cli": "tsx src/cli.ts",
+    "firmware:build": "docker build -t printonto-firmware firmware-check",
+    "evidence": "tsx scripts/evidence.ts"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
     "clipper2-ts": "^3.0.1",
     "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
