@@ -74,6 +74,8 @@ export function checkObject(object: ObjectSpec, place: Placement): void {
   if (smallest < 30) throw new Refusal('small', 'The object must be at least 30 mm across, so every touch lands on it.');
   if (shape.kind === 'rectangle' && (shape.corner < 0 || shape.corner > smallest / 4))
     throw new Refusal('corner', 'The corner radius must be between 0 and a quarter of the shorter side.');
+  if (shape.kind === 'circle' && holes.some((h) => Math.hypot(h.x, h.y) > 0.5))
+    throw new Refusal('round', 'Touching a round object cannot tell how far it is turned, so only a hole in the middle can be found. Leave the other holes out only if nothing has to line up with them.');
   if (Math.abs(place.deg) > 15) throw new Refusal('angle', 'Turn the object to within 15 degrees of straight.');
   if (place.within <= 0 || place.within > 5 || place.withinDeg < 0 || place.withinDeg > 5)
     throw new Refusal('placement', 'Place the object within 5 mm and 5 degrees of the marked spot.');

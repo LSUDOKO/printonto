@@ -39,6 +39,8 @@ export const CHOICE = {
   sizeTolerance: 1,
   /** Largest radius of nozzle that can meet an edge at sideDepth. Used only to leave room. */
   nozzleRoom: 2,
+  /** Slope of the nozzle's cone, half angle in degrees. Used to correct for tilted tops. Being 10 degrees off leaves a third of a small error. */
+  coneDeg: 35,
   /** Touches further apart than this from the solved outline mean the numbers cannot be trusted. */
   maxFitError: 0.12,
   /** Some side touches are repeated. A larger change means the object slid. Three times the firmware's own tolerance. */

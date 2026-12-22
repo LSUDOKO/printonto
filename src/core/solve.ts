@@ -3,7 +3,7 @@ import { DEG, Refusal, reach, toObject, type ObjectSpec, type Placement, type Po
 import type { Face, Touch } from './touches.ts';
 
 /** The printer's answers. `edge` is the nozzle centre when it met a side. */
-export type Answers = { tops: (Point & { z: number })[]; edges: (Point & { face: Face })[]; shift: number };
+export type Answers = { tops: (Point & { z: number })[]; edges: (Point & { face: Face; over: Point })[]; shift: number };
 
 export type Found = {
   pose: Pose;
@@ -105,7 +105,7 @@ export function readAnswers(touches: Touch[], values: Map<string, { over: number
     tops.push({ ...(t.kind === 'top' ? t.at : t.over), z: v.over });
     if (t.kind !== 'side') continue;
     if (t.repeats) { shift = Math.max(shift, Math.abs(v.edge! - values.get(t.repeats)!.edge!)); continue; }
-    edges.push({ ...t.from, [t.axis]: v.edge!, face: t.face });
+    edges.push({ ...t.from, [t.axis]: v.edge!, face: t.face, over: t.over });
   }
   return { tops, edges, shift };
 }

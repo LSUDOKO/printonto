@@ -1,0 +1,482 @@
+[
+ {
+  "name": "tile-100",
+  "layers": 3,
+  "placedOff": {
+   "mm": 1.68,
+   "deg": 0.19
+  },
+  "printingMoves": 30435,
+  "meanMm": 0.026,
+  "worstMm": 0.03,
+  "heightWorstMm": 0.008,
+  "withoutTouch": {
+   "meanMm": 1.68,
+   "worstMm": 1.83
+  },
+  "headChanges": 9,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.731,
+  "fitErrorMm": 0.008
+ },
+ {
+  "name": "coaster-101",
+  "layers": 3,
+  "placedOff": {
+   "mm": 2.62,
+   "deg": 0.24
+  },
+  "printingMoves": 18942,
+  "meanMm": 0.059,
+  "worstMm": 0.06,
+  "heightWorstMm": 0.008,
+  "withoutTouch": {
+   "meanMm": 2.62,
+   "worstMm": 2.62
+  },
+  "headChanges": 9,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.814,
+  "fitErrorMm": 0.008
+ },
+ {
+  "name": "faceplate-102",
+  "layers": 3,
+  "placedOff": {
+   "mm": 2.21,
+   "deg": 1.54
+  },
+  "printingMoves": 1119,
+  "meanMm": 0.01,
+  "worstMm": 0.011,
+  "heightWorstMm": 0.002,
+  "withoutTouch": {
+   "meanMm": 2.27,
+   "worstMm": 3.39
+  },
+  "headChanges": 6,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.875,
+  "fitErrorMm": 0.003
+ },
+ {
+  "name": "tile-103",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.92,
+   "deg": -2.2
+  },
+  "printingMoves": 10145,
+  "meanMm": 0.04,
+  "worstMm": 0.043,
+  "heightWorstMm": 0.029,
+  "withoutTouch": {
+   "meanMm": 3.02,
+   "worstMm": 4.6
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 1.023,
+  "fitErrorMm": 0.004
+ },
+ {
+  "name": "coaster-104",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.94,
+   "deg": 1.39
+  },
+  "printingMoves": 6314,
+  "meanMm": 0.056,
+  "worstMm": 0.056,
+  "heightWorstMm": 0.023,
+  "withoutTouch": {
+   "meanMm": 2.94,
+   "worstMm": 2.94
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 1.135,
+  "fitErrorMm": 0.009
+ },
+ {
+  "name": "faceplate-105",
+  "layers": 1,
+  "placedOff": {
+   "mm": 1.67,
+   "deg": 2.65
+  },
+  "printingMoves": 373,
+  "meanMm": 0.01,
+  "worstMm": 0.01,
+  "heightWorstMm": 0.026,
+  "withoutTouch": {
+   "meanMm": 1.96,
+   "worstMm": 3.59
+  },
+  "headChanges": 2,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.826,
+  "fitErrorMm": 0.014
+ },
+ {
+  "name": "tile-106",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.43,
+   "deg": -2.29
+  },
+  "printingMoves": 10145,
+  "meanMm": 0.051,
+  "worstMm": 0.053,
+  "heightWorstMm": 0.006,
+  "withoutTouch": {
+   "meanMm": 2.56,
+   "worstMm": 4.18
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.764,
+  "fitErrorMm": 0.003
+ },
+ {
+  "name": "coaster-107",
+  "layers": 1,
+  "placedOff": {
+   "mm": 1.79,
+   "deg": 1.18
+  },
+  "printingMoves": 6314,
+  "meanMm": 0.027,
+  "worstMm": 0.028,
+  "heightWorstMm": 0.024,
+  "withoutTouch": {
+   "meanMm": 1.79,
+   "worstMm": 1.79
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.927,
+  "fitErrorMm": 0.004
+ },
+ {
+  "name": "faceplate-108",
+  "layers": 1,
+  "placedOff": {
+   "mm": 1.81,
+   "deg": 1.48
+  },
+  "printingMoves": 373,
+  "meanMm": 0.047,
+  "worstMm": 0.048,
+  "heightWorstMm": 0.004,
+  "withoutTouch": {
+   "meanMm": 1.98,
+   "worstMm": 2.65
+  },
+  "headChanges": 2,
+  "crashes": 0,
+  "leastHeadRoomMm": 1.234,
+  "fitErrorMm": 0.012
+ },
+ {
+  "name": "tile-109",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.71,
+   "deg": 0.63
+  },
+  "printingMoves": 10145,
+  "meanMm": 0.021,
+  "worstMm": 0.023,
+  "heightWorstMm": 0.005,
+  "withoutTouch": {
+   "meanMm": 2.72,
+   "worstMm": 3.19
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.89,
+  "fitErrorMm": 0.009
+ },
+ {
+  "name": "coaster-110",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.63,
+   "deg": 1.96
+  },
+  "printingMoves": 6314,
+  "meanMm": 0.028,
+  "worstMm": 0.028,
+  "heightWorstMm": 0.013,
+  "withoutTouch": {
+   "meanMm": 2.63,
+   "worstMm": 2.63
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.907,
+  "fitErrorMm": 0.006
+ },
+ {
+  "name": "faceplate-111",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.69,
+   "deg": -2.4
+  },
+  "printingMoves": 373,
+  "meanMm": 0.019,
+  "worstMm": 0.024,
+  "heightWorstMm": 0.014,
+  "withoutTouch": {
+   "meanMm": 3.03,
+   "worstMm": 3.58
+  },
+  "headChanges": 2,
+  "crashes": 0,
+  "leastHeadRoomMm": 1.031,
+  "fitErrorMm": 0.004
+ },
+ {
+  "name": "tile-112",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.45,
+   "deg": 0.31
+  },
+  "printingMoves": 10145,
+  "meanMm": 0.046,
+  "worstMm": 0.052,
+  "heightWorstMm": 0.026,
+  "withoutTouch": {
+   "meanMm": 2.45,
+   "worstMm": 2.69
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.766,
+  "fitErrorMm": 0.011
+ },
+ {
+  "name": "coaster-113",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.53,
+   "deg": -0.18
+  },
+  "printingMoves": 6314,
+  "meanMm": 0.08,
+  "worstMm": 0.081,
+  "heightWorstMm": 0.036,
+  "withoutTouch": {
+   "meanMm": 2.53,
+   "worstMm": 2.53
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 1.217,
+  "fitErrorMm": 0.018
+ },
+ {
+  "name": "faceplate-114",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.12,
+   "deg": 1.7
+  },
+  "printingMoves": 373,
+  "meanMm": 0.006,
+  "worstMm": 0.009,
+  "heightWorstMm": 0.006,
+  "withoutTouch": {
+   "meanMm": 2.33,
+   "worstMm": 3
+  },
+  "headChanges": 2,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.782,
+  "fitErrorMm": 0.019
+ },
+ {
+  "name": "tile-115",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.96,
+   "deg": 2.56
+  },
+  "printingMoves": 10145,
+  "meanMm": 0.006,
+  "worstMm": 0.013,
+  "heightWorstMm": 0.014,
+  "withoutTouch": {
+   "meanMm": 3.09,
+   "worstMm": 4.91
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.74,
+  "fitErrorMm": 0.015
+ },
+ {
+  "name": "coaster-116",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.81,
+   "deg": -1
+  },
+  "printingMoves": 6314,
+  "meanMm": 0.03,
+  "worstMm": 0.03,
+  "heightWorstMm": 0.024,
+  "withoutTouch": {
+   "meanMm": 2.81,
+   "worstMm": 2.81
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 1.215,
+  "fitErrorMm": 0.016
+ },
+ {
+  "name": "faceplate-117",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.54,
+   "deg": 2.48
+  },
+  "printingMoves": 373,
+  "meanMm": 0.028,
+  "worstMm": 0.031,
+  "heightWorstMm": 0.018,
+  "withoutTouch": {
+   "meanMm": 2.59,
+   "worstMm": 4.52
+  },
+  "headChanges": 2,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.481,
+  "fitErrorMm": 0.005
+ },
+ {
+  "name": "tile-118",
+  "layers": 1,
+  "placedOff": {
+   "mm": 1.76,
+   "deg": -3
+  },
+  "printingMoves": 10145,
+  "meanMm": 0.05,
+  "worstMm": 0.061,
+  "heightWorstMm": 0.017,
+  "withoutTouch": {
+   "meanMm": 2.09,
+   "worstMm": 4.05
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 1.06,
+  "fitErrorMm": 0.011
+ },
+ {
+  "name": "coaster-119",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.57,
+   "deg": -1.17
+  },
+  "printingMoves": 6314,
+  "meanMm": 0.032,
+  "worstMm": 0.032,
+  "heightWorstMm": 0.014,
+  "withoutTouch": {
+   "meanMm": 2.57,
+   "worstMm": 2.57
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.982,
+  "fitErrorMm": 0.008
+ },
+ {
+  "name": "faceplate-120",
+  "layers": 1,
+  "placedOff": {
+   "mm": 0.31,
+   "deg": -0.27
+  },
+  "printingMoves": 373,
+  "meanMm": 0.013,
+  "worstMm": 0.014,
+  "heightWorstMm": 0.01,
+  "withoutTouch": {
+   "meanMm": 0.34,
+   "worstMm": 0.44
+  },
+  "headChanges": 2,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.869,
+  "fitErrorMm": 0.011
+ },
+ {
+  "name": "tile-121",
+  "layers": 1,
+  "placedOff": {
+   "mm": 2.94,
+   "deg": 1.68
+  },
+  "printingMoves": 10145,
+  "meanMm": 0.035,
+  "worstMm": 0.04,
+  "heightWorstMm": 0.02,
+  "withoutTouch": {
+   "meanMm": 3,
+   "worstMm": 4.22
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 1.274,
+  "fitErrorMm": 0.009
+ },
+ {
+  "name": "coaster-122",
+  "layers": 1,
+  "placedOff": {
+   "mm": 1.93,
+   "deg": 1.54
+  },
+  "printingMoves": 6314,
+  "meanMm": 0.039,
+  "worstMm": 0.039,
+  "heightWorstMm": 0.015,
+  "withoutTouch": {
+   "meanMm": 1.93,
+   "worstMm": 1.93
+  },
+  "headChanges": 3,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.984,
+  "fitErrorMm": 0.008
+ },
+ {
+  "name": "faceplate-123",
+  "layers": 1,
+  "placedOff": {
+   "mm": 1.27,
+   "deg": -0.03
+  },
+  "printingMoves": 373,
+  "meanMm": 0.038,
+  "worstMm": 0.039,
+  "heightWorstMm": 0.018,
+  "withoutTouch": {
+   "meanMm": 1.27,
+   "worstMm": 1.29
+  },
+  "headChanges": 2,
+  "crashes": 0,
+  "leastHeadRoomMm": 0.584,
+  "fitErrorMm": 0.005
+ }
+]

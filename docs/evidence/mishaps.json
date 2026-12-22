@@ -1,0 +1,184 @@
+[
+ {
+  "what": "moved 0 mm to the right",
+  "file": "print",
+  "outcome": "finished",
+  "plasticOnObject": true,
+  "crashes": 0
+ },
+ {
+  "what": "moved 0.05 mm to the right",
+  "file": "print",
+  "outcome": "finished",
+  "plasticOnObject": true,
+  "crashes": 0
+ },
+ {
+  "what": "moved 0.1 mm to the right",
+  "file": "print",
+  "outcome": "finished",
+  "plasticOnObject": true,
+  "crashes": 0
+ },
+ {
+  "what": "moved 0.2 mm to the right",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 0.3 mm to the right",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 0.5 mm to the right",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 1 mm to the right",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 3 mm to the right",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 0.3 mm to the left",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 0.3 mm to the back",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 1 mm to the left",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 1 mm to the back",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "turned 0.2 degrees",
+  "file": "print",
+  "outcome": "finished",
+  "plasticOnObject": true,
+  "crashes": 0
+ },
+ {
+  "what": "turned 0.5 degrees",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "turned 1 degrees",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "turned 3 degrees",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "turned -0.5 degrees",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "turned -1 degrees",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "taken off the bed before the print",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "never put on the bed",
+  "file": "touch",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "placed 30 mm from the mark",
+  "file": "touch",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "6 mm taller than typed",
+  "file": "touch",
+  "outcome": "refused by the app: height",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "3 mm lower than typed",
+  "file": "touch",
+  "outcome": "refused by the app: height",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "domed by 3 mm",
+  "file": "touch",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "sliding 0.05 mm at every touch",
+  "file": "touch",
+  "outcome": "stopped by the firmware: Probe samples exceed samples_tolerance",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "bed left high, nozzle 1 mm above it",
+  "file": "touch",
+  "outcome": "accepted",
+  "plasticOnObject": false,
+  "crashes": 0
+ }
+]

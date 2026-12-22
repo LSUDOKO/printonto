@@ -21,12 +21,12 @@ describe('finding the object', () => {
     expect(miss(object, 1, STILL)).toBeLessThan(0.004);
   });
 
-  it.each(JOBS)('finds a $name within 0.15 mm in 200 random placements', ({ object }) => {
+  it.each(JOBS)('finds a $name within 0.1 mm in 200 random placements', ({ object }) => {
     const random = seeded(7);
     for (let i = 0; i < 200; i++) {
       const a = random() * 7, d = random() * PLACE.within;
       const pose = { x: PLACE.x + d * Math.cos(a), y: PLACE.y + d * Math.sin(a), deg: (random() * 2 - 1) * PLACE.withinDeg };
-      expect(miss(object, i, { pose, sizeError: random() - 0.5, heightError: random() - 0.5 }), `placement ${i}`).toBeLessThan(0.15);
+      expect(miss(object, i, { pose, sizeError: random() - 0.5, heightError: random() - 0.5 }), `placement ${i}`).toBeLessThan(0.1);
     }
   });
 
@@ -34,6 +34,11 @@ describe('finding the object', () => {
     expect(miss(TILE, 1, { ...STILL, sizeError: 0.8 })).toBeLessThan(0.004);
     expect(miss(TILE, 1, { ...STILL, nozzle: { tipRadius: 0.9, coneDeg: 45 } })).toBeLessThan(0.004);
     expect(miss(TILE, 1, { ...STILL, head: [1.4, -2.2, 0.6], press: 0.2 })).toBeLessThan(0.004);
+  });
+
+  it('is not pulled sideways by a tilted top', () => {
+    expect(miss(TILE, 1, { ...STILL, top: { dome: 0, tiltX: 0.8, tiltY: 0 }, nozzle: { tipRadius: 0.5, coneDeg: 35 } })).toBeLessThan(0.01);
+    expect(miss(TILE, 1, { ...STILL, top: { dome: 0, tiltX: 0.8, tiltY: 0 }, nozzle: { tipRadius: 0.5, coneDeg: 25 } })).toBeLessThan(0.06);
   });
 
   it('measures the top, including tilt and dome', () => {
@@ -105,6 +110,7 @@ describe('refusing bad measurements', () => {
     ['not a number', { ...TILE, height: NaN }, PLACE, 'number'],
     ['off the plate', TILE, { ...PLACE, x: 40 }, 'bounds'],
     ['too big to leave bare plate', { ...TILE, shape: { kind: 'rectangle', width: 150, depth: 150, corner: 2 } }, { ...PLACE, x: 135, y: 130 }, 'plate'],
+    ['round with a hole off centre', { ...COASTER, holes: [{ x: 20, y: 0, r: 3 }] }, PLACE, 'round'],
     ['turned too far', TILE, { ...PLACE, deg: 40 }, 'angle'],
   ] as [string, ObjectSpec, typeof PLACE, string][])('refuses an object that is %s', (_, object, place, want) => expect(code(() => planTouches(object, place))).toBe(want));
 
