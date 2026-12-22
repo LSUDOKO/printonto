@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="opposite-title opposite-desc">
+  <title id="opposite-title">Touching opposite sides finds the middle</title>
+  <desc id="opposite-desc">Seen from above, a nozzle touches the left and right side of an object. A wider nozzle and a larger object move both contact points outwards by the same amount, so the middle between them does not move.</desc>
+  <style>text{font-family:Archivo,"Helvetica Neue",Arial,sans-serif;fill:#10241d}.name{font-size:17px;font-weight:700}.note{font-size:14px;fill:#4a6057}.mid{font-size:15px;font-weight:700;fill:#c22f17}</style>
+  <rect width="800" height="420" fill="#f3f6f5"/>
+  <text x="40" y="54" class="name">What you typed</text>
+  <rect x="290.0" y="78.0" width="220" height="64" rx="6" fill="#dfeee7" stroke="#10241d" stroke-width="1.5"/>
+  <circle cx="278.0" cy="110" r="12" fill="#ffbe2e" stroke="#10241d" stroke-width="1.5"/><circle cx="278.0" cy="110" r="2.5" fill="#10241d"/>
+  <circle cx="522.0" cy="110" r="12" fill="#ffbe2e" stroke="#10241d" stroke-width="1.5"/><circle cx="522.0" cy="110" r="2.5" fill="#10241d"/>
+  <path d="M278.0 162H394M406 162H522.0" stroke="#4a6057" stroke-width="1.5"/>
+  <path d="M278.0 155v14M522.0 155v14" stroke="#4a6057" stroke-width="1.5"/>
+  <text x="339.0" y="184" class="note" text-anchor="middle">same length</text>
+  <text x="461.0" y="184" class="note" text-anchor="middle">same length</text>
+  <text x="40" y="114" class="note">100 mm wide,</text><text x="40" y="132" class="note">thin nozzle</text>
+  <text x="40" y="236" class="name">What is really there</text>
+  <rect x="268.0" y="260.0" width="264" height="64" rx="6" fill="#dfeee7" stroke="#10241d" stroke-width="1.5"/>
+  <circle cx="244.0" cy="292" r="24" fill="#ffbe2e" stroke="#10241d" stroke-width="1.5"/><circle cx="244.0" cy="292" r="2.5" fill="#10241d"/>
+  <circle cx="556.0" cy="292" r="24" fill="#ffbe2e" stroke="#10241d" stroke-width="1.5"/><circle cx="556.0" cy="292" r="2.5" fill="#10241d"/>
+  <path d="M244.0 344H394M406 344H556.0" stroke="#4a6057" stroke-width="1.5"/>
+  <path d="M244.0 337v14M556.0 337v14" stroke="#4a6057" stroke-width="1.5"/>
+  <text x="322.0" y="366" class="note" text-anchor="middle">same length</text>
+  <text x="478.0" y="366" class="note" text-anchor="middle">same length</text>
+  <text x="40" y="296" class="note">101 mm wide,</text><text x="40" y="314" class="note">worn, wider nozzle</text>
+  <path d="M400 34V384" stroke="#c22f17" stroke-width="2.5"/>
+  <text x="412" y="46" class="mid">The middle stays put</text>
+  <text x="400" y="406" class="note" text-anchor="middle">Seen from above. The differences are drawn much larger than they are.</text>
+</svg>

@@ -1,0 +1,22 @@
+name: Test on a real U1
+description: Tell us what happened at a step of docs/TESTERS.md
+labels: [real U1]
+body:
+  - type: input
+    id: step
+    attributes: { label: Which step?, placeholder: "3" }
+    validations: { required: true }
+  - type: dropdown
+    id: result
+    attributes: { label: Result, options: [Passed, Failed, Not sure] }
+    validations: { required: true }
+  - type: textarea
+    id: console
+    attributes: { label: Console text, render: text }
+    validations: { required: true }
+  - type: textarea
+    id: more
+    attributes: { label: Photos, job file and anything you noticed }
+  - type: input
+    id: firmware
+    attributes: { label: Firmware version }
