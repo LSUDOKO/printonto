@@ -3,9 +3,11 @@
   {
    "name": "tile",
    "runs": 3000,
-   "refused": {},
+   "refused": {
+    "relief": 69
+   },
    "meanMm": 0.015,
-   "p95Mm": 0.029,
+   "p95Mm": 0.028,
    "worstMm": 0.054,
    "withoutTouch": {
     "meanMm": 3.78,

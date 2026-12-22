@@ -93,11 +93,11 @@
             <label><input type="radio" name="printer" value="mine"> <span>My U1</span></label>
           </div>
           <div data-printer="mine">
-            <p>With nothing on the bed, run this file. The nozzle points at four spots on the outline so you can mark them with tape.</p>
+            <p>With nothing on the bed, run this file. The nozzle cools down, then points at four spots on the outline so you can mark them with tape.</p>
             <button type="button" id="save-spot">Download the spot file</button>
             <p>Fix the object between the marks with double-sided tape. Then run this file. It only touches and never pushes filament.</p>
             <button type="button" id="save-find">Download the touch file</button>
-            <label class="wide">When it has finished, copy the printer's whole console and paste it here <textarea name="console" rows="5" spellcheck="false"></textarea></label>
+            <label class="wide">When it has finished, copy the whole console from Fluidd and paste it here <textarea name="console" rows="5" spellcheck="false"></textarea></label>
             <button type="button" id="read">Read the console text</button>
           </div>
           <p data-printer="virtual">The virtual U1 answers like a real one: every touch is a little wrong, and the size you typed is not exact. The solver never sees the true position.</p>
@@ -122,7 +122,7 @@
       <h2>How it finds things</h2>
       <p>A nozzle has a width and a ruler has an error, so one touch cannot tell you where an edge is. PrintOnto touches opposite sides. Both errors push the two sides apart by the same amount, so the middle and the angle stay right even when neither error is known.</p>
       <p>The top is measured too, and every printed line follows it. A tilted or slightly domed top is fine.</p>
-      <p>Before the print starts, the U1 touches all four sides again with just enough travel to reach them. If the object was moved, one touch finds nothing and the printer stops before any plastic comes out.</p>
+      <p>Before the print starts, the U1 touches the top in five places and then all four sides, each time with just enough travel to reach them. If the object was moved, one touch finds nothing and the printer stops before any plastic comes out.</p>
     </section>
     <section>
       <h2>What the tests show</h2>

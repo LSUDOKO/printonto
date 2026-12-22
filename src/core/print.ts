@@ -66,7 +66,7 @@ export function printFile(object: ObjectSpec, place: Placement, found: Found, su
     ...homing(object, place),
     `SET_PRINT_STATS_INFO TOTAL_LAYER=${layers} CURRENT_LAYER=0`,
     `RESPOND TYPE=echo MSG="PrintOnto ${job} checking that the object has not moved"`,
-    ...gate(object, pose, found.offsets, surface),
+    ...gate(object, place, pose, found.offsets, surface),
     ...(settings.bed ? [`M140 S${settings.bed}`] : []),
   ];
   const laid: Laid[] = [];

@@ -17,6 +17,7 @@ Do not use anything that melts, burns, breaks when pressed or gives off fumes wh
 
 ## Before you start
 
+1. Open the U1's web page. On the touchscreen turn on **Settings, Maintenance, Advanced Mode** and restart. Then open `http://` and the printer's address in a browser on the same network. This is Fluidd. The path comes from [two](https://github.com/paxx12/SnapmakerU1-Extended-Firmware/blob/develop/docs/firmware_config.md) [guides](https://github.com/ubaccu/u1-filament-automation/blob/main/docs/PRINTER_SETUP.md) by U1 owners and I could not check it myself.
 1. Load your filaments. Head 1 also does all the touching.
 2. Run the U1's own head calibration if you changed a nozzle. The heads can only line up with each other as well as that calibration.
 3. Clean the nozzle of head 1. A blob of plastic on it moves every touch.
@@ -25,14 +26,18 @@ Do not use anything that melts, burns, breaks when pressed or gives off fumes wh
 ## Steps
 
 1. Open the app, describe the object and pick a design. In step 3 choose **My U1**.
-2. **Spot file.** Take everything off the bed and run it. The nozzle stops 1 mm above the plate at four points for ten seconds each. Mark them with tape.
+2. **Spot file.** Take everything off the bed and run it. The nozzle homes hot, cools to 45 °C, and only then stops 1 mm above the plate at four points for ten seconds each. Mark the points with tape while it stands still. Keep your hands away while it moves.
 3. Fix the object between the marks with thin double-sided tape. Push it by hand. It must not move.
 4. **Touch file.** Run it. It takes a few minutes and pushes no filament.
 5. Open the printer's console in Fluidd. Select everything and copy it. Paste it into the app and press **Read the console text**.
 6. Check the numbers. "Off the mark by" should match what you see on the bed.
-7. **Print file.** Download it and run it without touching the object. It feels all four sides again first.
+7. **Print file.** Download it and run it without touching the object. It feels the top and all four sides again first.
 
 Do not start either file from a slicer, and do not edit them.
+
+## If the printer stops
+
+After a missed touch the U1 runs its own cancel routine. By its [source](https://github.com/Snapmaker/u1-klipper/blob/ec74215dee20/lava/fluidd.cfg) it lowers the bed first, moves nothing sideways before that, and switches the heaters off. If you stop it in another way, lower the bed before you move the head by hand or from the screen. The nozzle may be beside the object and below its top.
 
 ## Messages
 
@@ -43,6 +48,7 @@ Do not start either file from a slicer, and do not edit them.
 | `!! Probe samples exceed samples_tolerance` | The object gives way when touched, or the nozzle is dirty. |
 | The object slid while it was touched | Use more tape. |
 | One touch is off the outline you described | Wrong shape or size, or dirt on an edge. |
+| The object is turned further than you said | Straighten it between the marks. |
 | This console text belongs to another object or placement | You changed a setting after making the touch file. Open the saved job or run the new touch file. |
 
 ## Sticking

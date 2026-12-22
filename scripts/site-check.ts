@@ -46,6 +46,8 @@ const tests: Record<string, () => Promise<void>> = {
     await p.click('#find'); await ready(p);
     const error = Number(/True error of the result\s*([\d.]+)/.exec(await p.locator('#found').innerText())![1]);
     assert.ok(error < 0.1, `true error ${error}`);
+    const file = await download(p, '#save-print');
+    assert.match(file.name, /^simulated.*\.txt$/); assert.match(file.text, /^; SIMULATED/);
     await p.click('#lay'); await p.waitForFunction(() => document.querySelector('#status')!.textContent!.startsWith('Done'));
     if (shots) await p.screenshot({ path: `${shots}/printed.png` });
     await p.check('#blind'); assert.match(await status(p), /Printed where the object should have been/);
@@ -71,6 +73,11 @@ const tests: Record<string, () => Promise<void>> = {
     assert.match(await status(p), /No PrintOnto lines found/);
     await p.fill('[name=console]', virtualConsole(TILE, PLACE, { ...USUAL, pose: { x: 163, y: 147, deg: 3 } }, seeded(4)));
     await p.click('#read'); await ready(p);
+    // A newer run that failed must take the older print file away.
+    const good = await p.inputValue('[name=console]');
+    await p.fill('[name=console]', `${good}\n${good.split('\n').slice(0, 40).join('\n')}\n!! stopped`); await p.click('#read');
+    assert.ok(await p.locator('#save-print').isDisabled());
+    await p.fill('[name=console]', good); await p.click('#read'); await ready(p);
     assert.match(await p.locator('#found').innerText(), /X 16[23]\.\d+, Y 14[67]\.\d+/);
     assert.match((await download(p, '#save-print')).text, /PRINT_END/);
     await p.check('#blind'); assert.match(await status(p), /4\.2 mm and 3\.0 degrees off/);
@@ -79,6 +86,22 @@ const tests: Record<string, () => Promise<void>> = {
     await p.setInputFiles('#open-job', { name: job.name, mimeType: 'application/json', buffer: Buffer.from(job.text) });
     await p.waitForFunction(() => (document.querySelector('[name=width]') as HTMLInputElement).closest('[data-for]')!.hasAttribute('hidden') === false);
     assert.equal(await p.inputValue('[name=width]'), '98');
+    // Settings the form does not show must survive.
+    const odd = JSON.parse(job.text); odd.place.deg = 10; odd.settings.layerHeight = 0.12;
+    await p.setInputFiles('#open-job', { name: 'odd.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(odd)) });
+    await p.waitForFunction(() => (document.querySelector('#open-job') as HTMLInputElement).files?.[0]?.name === 'odd.json'); await p.waitForTimeout(300);
+    const again = JSON.parse((await download(p, '#save-job')).text);
+    assert.deepEqual([again.place.deg, again.settings.layerHeight], [10, 0.12]);
+  },
+  async 'an object that moved after it was found is not printed on'() {
+    const p = await open();
+    await p.click('#find'); await ready(p);
+    const drag = async (by: number) => { await p.mouse.move(600, 430); await p.mouse.down(); await p.mouse.move(600 + by, 430, { steps: 4 }); await p.mouse.up(); };
+    await drag(14); assert.match(await status(p), /You moved it after it was found/);
+    await p.click('#lay'); await p.waitForFunction(() => document.querySelector('#status')!.textContent!.startsWith('Stopped before any plastic'));
+    if (shots) await p.screenshot({ path: `${shots}/stopped.png` });
+    await p.click('#find'); await p.waitForFunction(() => document.querySelector('#status')!.textContent!.startsWith('Found it'));
+    await p.click('#lay'); await p.waitForFunction(() => document.querySelector('#status')!.textContent!.startsWith('Done'));
   },
   async 'bad input is explained and makes no file'() {
     const p = await open();

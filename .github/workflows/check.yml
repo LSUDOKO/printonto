@@ -22,6 +22,6 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run firmware:build
-      - run: npm run evidence -- spot mishaps
+      - run: npm run evidence -- spot stops mishaps
       - name: Results must match the saved evidence
         run: git diff --exit-code docs/evidence

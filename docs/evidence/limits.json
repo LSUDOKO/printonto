@@ -4,7 +4,9 @@
    "sideNoiseMm": 0.005,
    "name": "tile",
    "runs": 400,
-   "refused": {},
+   "refused": {
+    "relief": 6
+   },
    "meanMm": 0.01,
    "p95Mm": 0.019,
    "worstMm": 0.035,
@@ -17,7 +19,9 @@
    "sideNoiseMm": 0.01,
    "name": "tile",
    "runs": 400,
-   "refused": {},
+   "refused": {
+    "relief": 6
+   },
    "meanMm": 0.016,
    "p95Mm": 0.028,
    "worstMm": 0.045,
@@ -31,10 +35,11 @@
    "name": "tile",
    "runs": 400,
    "refused": {
-    "moved": 56
+    "moved": 56,
+    "relief": 4
    },
    "meanMm": 0.028,
-   "p95Mm": 0.05,
+   "p95Mm": 0.051,
    "worstMm": 0.067,
    "withoutTouch": {
     "meanMm": 3.72,
@@ -46,7 +51,8 @@
    "name": "tile",
    "runs": 400,
    "refused": {
-    "moved": 160
+    "moved": 160,
+    "relief": 2
    },
    "meanMm": 0.041,
    "p95Mm": 0.075,
@@ -95,7 +101,9 @@
    "slidePerTouchMm": 0,
    "name": "tile",
    "runs": 400,
-   "refused": {},
+   "refused": {
+    "relief": 6
+   },
    "meanMm": 0.016,
    "p95Mm": 0.028,
    "worstMm": 0.045,
@@ -108,7 +116,9 @@
    "slidePerTouchMm": 0.005,
    "name": "tile",
    "runs": 400,
-   "refused": {},
+   "refused": {
+    "relief": 6
+   },
    "meanMm": 0.022,
    "p95Mm": 0.038,
    "worstMm": 0.055,
@@ -122,7 +132,8 @@
    "name": "tile",
    "runs": 400,
    "refused": {
-    "moved": 4
+    "moved": 4,
+    "relief": 6
    },
    "meanMm": 0.035,
    "p95Mm": 0.054,
@@ -137,7 +148,8 @@
    "name": "tile",
    "runs": 400,
    "refused": {
-    "moved": 57
+    "moved": 57,
+    "relief": 5
    },
    "meanMm": 0.066,
    "p95Mm": 0.084,
@@ -152,7 +164,8 @@
    "name": "tile",
    "runs": 400,
    "refused": {
-    "moved": 297
+    "moved": 297,
+    "relief": 1
    },
    "meanMm": 0.097,
    "p95Mm": 0.115,
@@ -222,10 +235,12 @@
    "tiltMm": 0.6,
    "name": "tile",
    "runs": 400,
-   "refused": {},
-   "meanMm": 0.025,
-   "p95Mm": 0.045,
-   "worstMm": 0.062,
+   "refused": {
+    "relief": 400
+   },
+   "meanMm": 0,
+   "p95Mm": null,
+   "worstMm": 0,
    "withoutTouch": {
     "meanMm": 3.72,
     "p95Mm": 5.78
@@ -235,10 +250,12 @@
    "tiltMm": 0.8,
    "name": "tile",
    "runs": 400,
-   "refused": {},
-   "meanMm": 0.03,
-   "p95Mm": 0.054,
-   "worstMm": 0.074,
+   "refused": {
+    "relief": 400
+   },
+   "meanMm": 0,
+   "p95Mm": null,
+   "worstMm": 0,
    "withoutTouch": {
     "meanMm": 3.72,
     "p95Mm": 5.78

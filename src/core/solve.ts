@@ -87,6 +87,9 @@ export function locate(object: ObjectSpec, place: Placement, answers: Answers): 
   if (Math.hypot(pose.x - place.x, pose.y - place.y) > place.within * 1.5 + 0.5)
     throw new Refusal('far', 'The object is further from the marked spot than you said. Move it closer and run the file again.');
 
+  if (!round && Math.abs(pose.deg - place.deg) > place.withinDeg * 1.5 + 0.5)
+    throw new Refusal('far', 'The object is turned further than you said. Straighten it and run the file again.');
+
   // Spread of the unknowns, using at least 0.02 mm of touch noise so a lucky fit does not look perfect.
   const s = Math.max(fitError, 0.02);
   const unit = (k: number) => solveLinear(normal, v.map((_, i) => (i === k ? 1 : 0)))[k]!;

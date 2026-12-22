@@ -52,9 +52,11 @@ export type Fitted = {
 export function fitDesign(object: ObjectSpec, design: Design, edge: number, lineWidth: number): Fitted {
   if (design.regions.length > 4) throw new Refusal('colours', 'The U1 has four heads, so a design can have four colours at most.');
   const allowed = printable(object, edge);
-  let all = 0, kept = 0;
+  let all = 0, kept = 0, taken: PathsD = [];
   const regions = design.regions.map(({ colour, paths }) => {
-    const inside = intersectD(paths, allowed, FillRule.NonZero, PRECISION);
+    // A design from a job file may have colours on top of each other. The first one keeps the spot.
+    const inside = differenceD(intersectD(paths, allowed, FillRule.NonZero, PRECISION), taken, FillRule.NonZero, PRECISION);
+    taken = unionD(taken, inside, FillRule.NonZero, PRECISION);
     all += area(inside);
     const drawable = grow(grow(inside, -lineWidth / 2), lineWidth / 2);
     kept += Math.min(area(inside), area(drawable));

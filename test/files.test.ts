@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '../src/core/check.ts';
 import { area, disc, flatten, printable, traceImage } from '../src/core/design.ts';
-import { makeLocateFile, makePrintFile } from '../src/core/index.ts';
+import { makeLocateFile, makePrintFile, makeSpotFile } from '../src/core/index.ts';
 import { parseJob } from '../src/core/job.ts';
 import { spotFile } from '../src/core/locate.ts';
 import { Refusal } from '../src/core/object.ts';
@@ -27,6 +27,11 @@ describe('files', () => {
     expect(p.colours).toEqual(['#111111', null, '#333333']);
     expect(new Set(p.laid.map((l) => l.tool))).toEqual(new Set([0, 2]));
     expect(p.report.problems).toEqual([]);
+  });
+
+  it('never prints two colours in one place, even if a job file asks for it', () => {
+    const d = { name: 'same spot', regions: ['#111111', '#222222'].map((colour) => ({ colour, paths: [disc(8)] })) };
+    expect(new Set(makePrintFile(TILE, PLACE, m, d, { ...DEFAULTS, layers: 1 }).laid.map((l) => l.tool))).toEqual(new Set([0]));
   });
 
   it('shows the spot without coming near the plate', () => {
@@ -89,7 +94,7 @@ const add = (after: RegExp, ...text: string[]): Edit => (l) => { l.splice(first(
 const FILL = /^G1 X\S+ Y\S+ Z\S+ E\S+$/;
 
 /** Each entry breaks a good file in one way. The checker has to notice, and for the right reason. */
-export const BROKEN: Record<'print' | 'locate', [string, Edit, string][]> = {
+export const BROKEN: Record<'print' | 'locate' | 'spot', [string, Edit, string][]> = {
   print: [
     ['is for another object', swap(/^; job .*/, '; job abcdefg'), 'job'],
     ['has an unknown command', add(/^M83/, 'SET_KINEMATIC_POSITION Z=0'), 'command'],
@@ -102,7 +107,12 @@ export const BROKEN: Record<'print' | 'locate', [string, Edit, string][]> = {
     ['keeps the stored bed mesh', drop(/^BED_MESH_CLEAR/), 'mesh'],
     ['does not lower the bed first', swap(/Z_HOP\S+/, 'Z_HOP2'), 'clearance'],
     ['skips the moved-object check', dropAll(/^PROBE/), 'gate'],
-    ['skips one side of that check', drop(/^PROBE/), 'gate'],
+    ['skips one side of that check', drop(/^PROBE SAMPLES_AXIS=0/), 'gate'],
+    ['goes down beside the object without looking first', drop(/^PROBE SAMPLES_AXIS=2/), 'gate'],
+    ['presses too deep when the object is gone', swap(/^(PROBE SAMPLES_AXIS=2 SAMPLE_DIST_Z=)\S+/, '$19.5', 2), 'touch limit'],
+    ['sets a wrong height after the first touch', swap(/^G92 Z\S+/, 'G92 Z7.2'), 'zero'],
+    ['does not set the height again', drop(/^G92/), 'gate'],
+    ['primes far too hot', swap(/TEMP=220/, 'TEMP=290'), 'temperature'],
     ['touches with a hot nozzle', swap(/^M109 S130/, 'M109 S220'), 'touch temperature'],
     ['touches too fast', swap(/PROBE_SPEED=2/, 'PROBE_SPEED=20'), 'touch speed'],
     ['prints 0.5 mm too low', (l) => l.forEach((x, i) => { if (/ E0/.test(x)) l[i] = x.replace(/Z(\S+)/, (_, z) => `Z${Number(z) - 0.5}`); }), 'crash'],
@@ -124,6 +134,13 @@ export const BROKEN: Record<'print' | 'locate', [string, Edit, string][]> = {
     ['is cut off', (l) => { l.length = Math.floor(l.length / 2); }, 'end'],
     ['goes on after the end', (l) => { l.push('G1 X10 Y10 F6000'); }, 'end'],
   ],
+  spot: [
+    ['comes down hot', drop(/^TEMPERATURE_WAIT/), 'hot'],
+    ['keeps the heater on', drop(/^TURN_OFF_HEATERS/), 'hot'],
+    ['waits for too little cooling', swap(/MAXIMUM=45/, 'MAXIMUM=130'), 'hot'],
+    ['touches the plate', swap(/^G1 Z1 F1200/, 'G1 Z0.1 F1200'), 'plate'],
+    ['pushes filament', add(/^G4/, 'G1 E5 F300'), 'extrusion'],
+  ],
   locate: [
     ['pushes filament', add(/^GET_POSITION/, 'G1 E5 F300'), 'extrusion'],
     ['has a touch without a limit', swap(/ SAMPLE_DIST_Z=18.5/, ' SAMPLE_DIR=1 SAMPLE_DIST=5'), 'touch limit'],
@@ -134,6 +151,7 @@ export const BROKEN: Record<'print' | 'locate', [string, Edit, string][]> = {
     ['aims a side touch away', swap(/SAMPLE_DIR=-1/, 'SAMPLE_DIR=1'), 'side aim'],
     ['travels too low', swap(/^G1 Z3 F1200/, 'G1 Z0.5 F1200', 3), 'crash'],
     ['approaches too low at first', swap(/^G1 Z19.5 F1200/, 'G1 Z6 F1200'), 'crash'],
+    ['drives into the bare plate', add(/^BED_MESH_CLEAR/, 'G1 Z-1 F600'), 'plate'],
     ['moves height zero twice', add(/^G92 Z0/, 'G92 Z0'), 'zero'],
     ['leaves the heater on', drop(/^TURN_OFF_HEATERS/), 'end'],
     ['is cut off', (l) => { l.length = 60; }, 'end'],
@@ -149,6 +167,11 @@ describe('safety check', () => {
     const lines = small.gcode.split('\n'); edit(lines);
     const r = check(lines.join('\n'), TILE, PLACE, { found: m.found, surface: m.surface, edge: DEFAULTS.edge });
     expect(r.ok).toBe(false); expect(r.problems.map((p) => p.rule)).toContain(rule);
+  });
+  it.each(BROKEN.spot)('refuses a spot file that %s', (_, edit, rule) => {
+    const spot = makeSpotFile(TILE, PLACE); expect(spot.report.problems).toEqual([]);
+    const lines = spot.gcode.split('\n'); edit(lines);
+    expect(check(lines.join('\n'), TILE, PLACE, 'spot').problems.map((p) => p.rule)).toContain(rule);
   });
   it.each(BROKEN.locate)('refuses a touch file that %s', (_, edit, rule) => {
     const lines = locate.gcode.split('\n'); edit(lines);

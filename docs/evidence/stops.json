@@ -1,0 +1,65 @@
+[
+ {
+  "what": "tile, touch file, beside the object",
+  "stops": 11,
+  "crashes": 0,
+  "straightUp": 11,
+  "reached": 11
+ },
+ {
+  "what": "tile, print file, beside the object",
+  "stops": 4,
+  "crashes": 0,
+  "straightUp": 4,
+  "reached": 4
+ },
+ {
+  "what": "tile, print file, after a miss",
+  "stops": 4,
+  "crashes": 0,
+  "straightUp": 4,
+  "reached": 4
+ },
+ {
+  "what": "coaster, touch file, beside the object",
+  "stops": 11,
+  "crashes": 0,
+  "straightUp": 11,
+  "reached": 11
+ },
+ {
+  "what": "coaster, print file, beside the object",
+  "stops": 4,
+  "crashes": 0,
+  "straightUp": 4,
+  "reached": 4
+ },
+ {
+  "what": "coaster, print file, after a miss",
+  "stops": 4,
+  "crashes": 0,
+  "straightUp": 4,
+  "reached": 4
+ },
+ {
+  "what": "faceplate, touch file, beside the object",
+  "stops": 11,
+  "crashes": 0,
+  "straightUp": 11,
+  "reached": 11
+ },
+ {
+  "what": "faceplate, print file, beside the object",
+  "stops": 4,
+  "crashes": 0,
+  "straightUp": 4,
+  "reached": 4
+ },
+ {
+  "what": "faceplate, print file, after a miss",
+  "stops": 4,
+  "crashes": 0,
+  "straightUp": 4,
+  "reached": 4
+ }
+]

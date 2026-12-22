@@ -21,7 +21,11 @@ A slicer assumes the bed is empty. A tile, a coaster or a control panel lies whe
 1. **Describe the object.** Rectangle or circle, its size, its height and any holes.
 2. **Run the touch file.** The nozzle touches the top and the sides. It never pushes filament.
 3. **Paste the printer's console text.** PrintOnto works out the position, the angle and the shape of the top.
-4. **Run the print file.** It is made for that exact spot. It first touches all four sides again and stops if the object has moved.
+4. **Run the print file.** It is made for that exact spot. It first touches the top and all four sides again, and stops if the object has moved.
+
+If the object moved in between, the print file finds out before any plastic is used.
+
+![The tile was moved. The red outline shows where the printer expects it, and the job has stopped](docs/images/stopped.webp)
 
 Nothing is installed on the printer. The whole app runs in your browser and sends nothing anywhere.
 
@@ -36,14 +40,14 @@ One touch cannot say where an edge is, because nobody knows the exact width of t
 | Complete jobs through Snapmaker's firmware | 24 of 24 finished, no crashes |
 | Worst place error of any printed move | 0.081 mm |
 | Average error of the same prints without touching first | 2.3 mm |
-| Object moved by 0.3 mm or more, or turned by 0.5° or more, before printing | the firmware stopped before any plastic, every time |
-| Deliberately broken files | all 44 caught by the safety check |
+| A 98 mm tile moved by 0.3 mm or more, or turned by 0.5° or more, before printing | the firmware stopped before any plastic, all 20 times |
+| Deliberately broken files | all 55 caught by the safety check |
 
-[Every result](docs/EVAL.md), including the point where it stops working. [Every number and its source](docs/CLAIMS.md).
+These numbers rest on [assumptions](docs/CLAIMS.md#what-the-simulation-assumes), above all that a touch repeats within 0.01 mm. If a real U1 is three times worse, the app refuses about four in ten placements instead of printing them wrong. [Every result](docs/EVAL.md) includes the point where it stops working. [Every number and its source](docs/CLAIMS.md).
 
 ## Try it
 
-You need Node 20 or newer.
+You need Node 22.12 or newer.
 
 ```sh
 git clone https://github.com/LSUDOKO/printonto && cd printonto
@@ -64,7 +68,7 @@ npm run cli -- print job.json console.txt
 ## Check it yourself
 
 ```sh
-npm test                    # solver, files, 44 broken files, command line
+npm test                    # solver, files, 55 broken files, command line
 npm run build && npm run test:site   # the website in a real browser (needs Chrome)
 npm run firmware:build      # Snapmaker's firmware in Docker, once, 1.1 GB
 npm run evidence            # makes every number in docs/EVAL.md again, a few minutes

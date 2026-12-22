@@ -1,5 +1,5 @@
 import { CHOICE, U1 } from './machine.ts';
-import { Refusal, checkObject, edgeDistance, platePoint, toBed, toObject, type ObjectSpec, type Placement, type Point, type Pose } from './object.ts';
+import { Refusal, checkObject, clearOfHoles, edgeDistance, platePoint, toBed, toObject, type ObjectSpec, type Placement, type Point, type Pose } from './object.ts';
 import { heightAt, type Surface } from './surface.ts';
 import { planTouches } from './touches.ts';
 import { readAnswers, type Answers } from './solve.ts';
@@ -54,7 +54,7 @@ export function homing(object: ObjectSpec, place: Placement): string[] {
 }
 
 /**
- * Optional step before the first: with the bed empty, the nozzle hovers 1 mm over the plate at four points on the
+ * Optional step before the first: with the bed empty, the cold nozzle hovers 1 mm over the plate at four points on the
  * outline, ten seconds each, so you can mark them with tape.
  */
 export function spotFile(object: ObjectSpec, place: Placement): string {
@@ -66,6 +66,8 @@ export function spotFile(object: ObjectSpec, place: Placement): string {
   return [
     '; PrintOnto step 0: show where the object goes. Run it with NOTHING on the bed.', `; job ${jobName(object, place)}`,
     ...homing(object, place), 'G1 Z20 F1200',
+    // Hands will be near the nozzle, so it cools down first.
+    'TURN_OFF_HEATERS', 'M106 S255', 'TEMPERATURE_WAIT SENSOR=extruder MAXIMUM=45', 'M107',
     ...points.flatMap((p) => [`G1 ${xy(toBed(place, p))} F9000`, 'G1 Z1 F1200', 'G4 P10000', 'G1 Z20 F1200']),
     'G1 Z100 F1200', 'PARK_EXTRUDER', 'TURN_OFF_HEATERS', 'M84', '',
   ].join('\n');
@@ -111,27 +113,28 @@ export function locateFile(object: ObjectSpec, place: Placement): string {
 
 /** Reads the printer's console text. Fluidd can show the newest line first, so both orders work. */
 export function readConsole(object: ObjectSpec, place: Placement, text: string): Answers {
-  const job = jobName(object, place);
-  let lines = text.split(/\r?\n/);
-  const find = (what: string) => lines.findLastIndex((l) => l.includes(`PrintOnto ${job} ${what}`) && !l.includes('RESPOND'));
-  if (find('begin') < 0) {
-    const other = /PrintOnto (\w+) begin/.exec(text);
-    throw other
+  const job = jobName(object, place), marker = new RegExp(`PrintOnto ${job} (begin|plate|end|[TS](\\d+))`);
+  let lines = text.split(/\r?\n/).filter((l) => !l.includes('RESPOND'));
+  const marks = (what: string) => lines.flatMap((l, i) => (marker.exec(l)?.[1] === what ? [i] : []));
+  if (!marks('begin').length) {
+    throw /PrintOnto (\w+) begin/.test(text)
       ? new Refusal('job', 'This console text belongs to another object or placement. Load the settings you made that file with, or run the new file.')
       : new Refusal('missing', 'No PrintOnto lines found. Paste the console text from the printer after the first file has finished.');
   }
-  const newestFirst = lines.findIndex((l) => l.includes(`PrintOnto ${job} end`)) >= 0 && find('end') < find('begin')
-    && !lines.slice(find('begin')).some((l) => /Result is [xyz]=/.test(l));
-  if (newestFirst) lines = lines.reverse();
-  // Several runs may be in the text. The last complete one counts.
-  const end = find('end');
-  const start = lines.slice(0, Math.max(end, 0)).findLastIndex((l) => l.includes(`PrintOnto ${job} begin`));
-  if (end < 0 || start < 0) throw new Refusal('stopped', 'The first file did not finish. Look for a line that starts with !! in the console to see why.');
+  // The markers count up. If they mostly count down, the newest line is on top.
+  const order = lines.flatMap((l) => { const m = marker.exec(l); return m ? [m[2] ? Number(m[2]) + 1 : { begin: 0, plate: 1, end: 1e6 }[m[1]!]!] : []; });
+  const steps = order.slice(1).map((v, i) => Math.sign(v - order[i]!));
+  if (steps.reduce((x, y) => x + y, 0) < 0) lines = lines.reverse();
+  // Several runs may be in the text. Only the newest one counts, even if it failed, because the object may have moved since.
+  const start = marks('begin').at(-1)!, end = marks('end').find((i) => i > start) ?? -1;
+  const run = lines.slice(start, end < 0 ? undefined : end);
+  const error = run.find((l) => /(^|\s)!!/.test(l))   // Fluidd may put the time in front;
+  if (error) throw new Refusal('stopped', `The printer reported an error: ${error.trim().slice(0, 200)}`);
+  if (end < 0) throw new Refusal('stopped', 'The first file did not finish. Look for a line that starts with !! in the console to see why.');
 
   let id = '', head: number[] | undefined;
   const got = new Map<string, Partial<Record<'x' | 'y' | 'z', number>>>();
-  for (const line of lines.slice(start, end)) {
-    if (line.trimStart().startsWith('!!')) throw new Refusal('stopped', `The printer reported an error: ${line.trim().slice(0, 200)}`);
+  for (const line of run) {
     const mark = new RegExp(`PrintOnto ${job} (\\w+)`).exec(line);
     if (mark) { id = mark[1]!; continue; }
     const base = /gcode base: X:(-?[\d.]+) Y:(-?[\d.]+) Z:(-?[\d.]+)/.exec(line);
@@ -161,36 +164,58 @@ export function readConsole(object: ObjectSpec, place: Placement, text: string):
 }
 
 /**
- * Go or no-go check at the start of the print file. G-code cannot read a sideways touch, but it can fail one: each side
- * is approached with just enough travel to reach where it was, plus CHOICE.gate. If the object moved or turned, at least
- * one side is now further away, the touch finds nothing and the firmware stops the file.
+ * The check at the start of the print file. The firmware can only say "I touched nothing", so every question is put in a
+ * way that a wrong answer is a missed touch, which stops the job.
+ *  1. Touch the top near the middle, coming from well above. A missing or lower object stops here. Its real height becomes
+ *     the new zero, so an object that was lifted is not printed into.
+ *  2. Touch the top just inside each edge. A slide or a turn moves both ends of a line across the object by the same
+ *     amount, so if one side came closer to where the nozzle will go down, the spot straight across from it is now bare.
+ *  3. Go down beside the object and touch each side, with only a little more travel than last time.
  */
-export function gate(object: ObjectSpec, pose: Pose, offsets: number[], surface: Surface): string[] {
-  const { shape } = object;
-  const far = 6;
+export function gate(object: ObjectSpec, place: Placement, pose: Pose, offsets: number[], surface: Surface): string[] {
+  const { shape, holes } = object;
+  const { gateStart: far, guardInset } = CHOICE;
+  const frame = shape.kind === 'circle' ? { ...pose, deg: 0 } : pose;   // a circle is touched along the bed axes
+  const top = (p: Point) => heightAt(surface, toObject(pose, p));
   // Each side is touched away from its middle, two one way round and two the other, so a turn either way is caught.
   const faces = ([[1, 0, 1], [-1, 0, 1], [0, 1, -1], [0, -1, -1]] as const).map(([nx, ny, hand]) => {
-    if (shape.kind === 'circle') return { nx, ny, half: shape.diameter / 2, off: offsets[0]!, along: 0 };
-    const side = (nx ? shape.depth : shape.width) / 2 - shape.corner;
-    return { nx, ny, half: (nx ? shape.width : shape.depth) / 2, off: offsets[nx ? 0 : 1]!, along: hand * 0.65 * side };
+    const round = shape.kind === 'circle';
+    const half = round ? shape.diameter / 2 : (nx ? shape.width : shape.depth) / 2;
+    const side = round ? 0 : (nx ? shape.depth : shape.width) / 2 - shape.corner;
+    for (const f of round ? [0] : [0.65, 0.8, 0.5, 0.35]) {
+      const along = hand * f * side;
+      const inside = { x: -nx * (half - guardInset) - ny * along, y: -ny * (half - guardInset) + nx * along };
+      const turned = toObject(pose, toBed(frame, inside));
+      if (clearOfHoles(holes, turned, 1.5)) return { nx, ny, half, off: offsets[nx && !round ? 0 : offsets.length - 1]!, along, guard: toBed(frame, inside) };
+    }
+    throw new Refusal('touch', 'A hole is too close to an edge to check the object before printing.');
   });
-  const frame = shape.kind === 'circle' ? { ...pose, deg: 0 } : pose;   // a circle is touched along the bed axes
   const lift = Math.max(...[...gridPoints(object)].map((p) => heightAt(surface, p))) + CHOICE.travelClearance;
-  return faces.flatMap((f) => {
-    const at = toBed(frame, { x: f.nx * f.half - f.ny * f.along, y: f.ny * f.half + f.nx * f.along });
-    const normal = toBed({ x: 0, y: 0, deg: frame.deg }, { x: f.nx, y: f.ny });
-    const axis = f.nx ? 'x' : 'y', out = Math.sign(normal[axis]);
-    const contact = at[axis] + (out * f.off) / Math.abs(normal[axis]);
-    const z = heightAt(surface, toObject(pose, at)) - CHOICE.sideDepth;
-    return [
-      `G1 Z${n(lift)} F1200`,
-      `G1 ${xy({ ...at, [axis]: contact + out * far })} F12000`,
-      `G1 Z${n(z)} F600`,
-      `PROBE SAMPLES_AXIS=${axis === 'x' ? 0 : 1} SAMPLE_DIR=${-out} SAMPLE_DIST=${n(far + CHOICE.gate)} ${SIDE.replace('SAMPLES=3', 'SAMPLES=1')}`,
-      'G91', `G1 ${axis.toUpperCase()}${out * 2} F1200`, 'G90',
-      `G1 Z${n(lift)} F1200`,
-    ];
-  });
+  const high = object.height + CHOICE.heightTolerance + CHOICE.firstClearance;
+  const single = (t: string) => t.replace('SAMPLES=3', 'SAMPLES=1');
+  const middle = planTouches(object, place)[0]!;
+  const at = middle.kind === 'top' ? middle.at : pose;
+  return [
+    `G1 Z${n(high)} F1200`, `G1 ${xy(at)} F12000`,
+    `PROBE SAMPLES_AXIS=2 SAMPLE_DIST_Z=${n(high - top(at) + CHOICE.gate)} ${TOUCH}`,
+    `G92 Z${n(top(at) - U1.touchPress)}`, `G1 Z${n(lift)} F1200`,
+    ...faces.flatMap(({ guard }) => [
+      `G1 ${xy(guard)} F12000`, `PROBE SAMPLES_AXIS=2 SAMPLE_DIST_Z=${n(lift - top(guard) + CHOICE.gate)} ${single(TOUCH)}`, `G1 Z${n(lift)} F1200`,
+    ]),
+    ...faces.flatMap((f) => {
+      const edge = toBed(frame, { x: f.nx * f.half - f.ny * f.along, y: f.ny * f.half + f.nx * f.along });
+      const normal = toBed({ x: 0, y: 0, deg: frame.deg }, { x: f.nx, y: f.ny });
+      const axis = f.nx ? 'x' : 'y', out = Math.sign(normal[axis]);
+      const contact = edge[axis] + (out * f.off) / Math.abs(normal[axis]);
+      return [
+        `G1 ${xy({ ...edge, [axis]: contact + out * far })} F12000`,
+        `G1 Z${n(top(edge) - CHOICE.sideDepth)} F600`,
+        `PROBE SAMPLES_AXIS=${axis === 'x' ? 0 : 1} SAMPLE_DIR=${-out} SAMPLE_DIST=${n(far + CHOICE.gate)} ${single(SIDE)}`,
+        'G91', `G1 ${axis.toUpperCase()}${out * 2} F1200`, 'G90',
+        `G1 Z${n(lift)} F1200`,
+      ];
+    }),
+  ];
 }
 
 /** Points that cover the top, for finding its highest and lowest places. */

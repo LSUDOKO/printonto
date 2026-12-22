@@ -18,6 +18,8 @@ export const U1 = {
   triggerFrequency: 450,
   /** The firmware's own speed for sideways touches in mm/s. Same line, PROBE_SPEED. */
   touchSpeed: 2,
+  /** The firmware counts a touch as this far below the surface. lava/printer.cfg [inductance_coil extruder] z_offset. */
+  touchPress: 0.05,
   /** Retraction in mm. Same Orca profile, retraction_length. */
   retract: 1.5,
   filamentDiameter: 1.75,
@@ -35,6 +37,13 @@ export const CHOICE = {
   firstClearance: 10,
   /** Before printing, each side is touched again. An edge this much further away than before stops the print. */
   gate: 0.2,
+  /**
+   * Before a side is approached, the top is touched this far inside the opposite edge. If the object slid towards the
+   * nozzle by more than this and a nozzle radius, that spot is bare and the job stops while the nozzle is still above it.
+   */
+  guardInset: 2.5,
+  /** The side approach starts this far out. Must stay larger than guardInset plus gate and a worn nozzle. */
+  gateStart: 6,
   /** The object may differ this much from the width or diameter you typed. */
   sizeTolerance: 1,
   /** Largest radius of nozzle that can meet an edge at sideDepth. Used only to leave room. */

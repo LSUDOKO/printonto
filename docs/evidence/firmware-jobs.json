@@ -9,14 +9,14 @@
   "printingMoves": 29907,
   "meanMm": 0.026,
   "worstMm": 0.03,
-  "heightWorstMm": 0.008,
+  "heightWorstMm": 0.02,
   "withoutTouch": {
    "meanMm": 1.68,
    "worstMm": 1.83
   },
   "headChanges": 9,
   "crashes": 0,
-  "leastHeadRoomMm": 0.731,
+  "leastHeadRoomMm": 0.72,
   "fitErrorMm": 0.008
  },
  {
@@ -26,17 +26,17 @@
    "mm": 2.62,
    "deg": 0.24
   },
-  "printingMoves": 18942,
+  "printingMoves": 18963,
   "meanMm": 0.059,
   "worstMm": 0.06,
-  "heightWorstMm": 0.008,
+  "heightWorstMm": 0.019,
   "withoutTouch": {
    "meanMm": 2.62,
    "worstMm": 2.62
   },
   "headChanges": 9,
   "crashes": 0,
-  "leastHeadRoomMm": 0.814,
+  "leastHeadRoomMm": 0.824,
   "fitErrorMm": 0.008
  },
  {
@@ -49,14 +49,14 @@
   "printingMoves": 6309,
   "meanMm": 0.01,
   "worstMm": 0.011,
-  "heightWorstMm": 0.002,
+  "heightWorstMm": 0.003,
   "withoutTouch": {
    "meanMm": 2.25,
    "worstMm": 3.42
   },
   "headChanges": 9,
   "crashes": 0,
-  "leastHeadRoomMm": 0.875,
+  "leastHeadRoomMm": 0.873,
   "fitErrorMm": 0.003
  },
  {
@@ -69,14 +69,14 @@
   "printingMoves": 9969,
   "meanMm": 0.04,
   "worstMm": 0.043,
-  "heightWorstMm": 0.029,
+  "heightWorstMm": 0.026,
   "withoutTouch": {
    "meanMm": 3.01,
    "worstMm": 4.6
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 1.023,
+  "leastHeadRoomMm": 1.02,
   "fitErrorMm": 0.004
  },
  {
@@ -86,10 +86,10 @@
    "mm": 2.94,
    "deg": 1.39
   },
-  "printingMoves": 6314,
+  "printingMoves": 6321,
   "meanMm": 0.056,
   "worstMm": 0.056,
-  "heightWorstMm": 0.023,
+  "heightWorstMm": 0.037,
   "withoutTouch": {
    "meanMm": 2.94,
    "worstMm": 2.94
@@ -109,7 +109,7 @@
   "printingMoves": 2103,
   "meanMm": 0.01,
   "worstMm": 0.011,
-  "heightWorstMm": 0.026,
+  "heightWorstMm": 0.029,
   "withoutTouch": {
    "meanMm": 2,
    "worstMm": 3.65
@@ -129,14 +129,14 @@
   "printingMoves": 9969,
   "meanMm": 0.051,
   "worstMm": 0.053,
-  "heightWorstMm": 0.006,
+  "heightWorstMm": 0.007,
   "withoutTouch": {
    "meanMm": 2.56,
    "worstMm": 4.18
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 0.764,
+  "leastHeadRoomMm": 0.759,
   "fitErrorMm": 0.003
  },
  {
@@ -146,17 +146,17 @@
    "mm": 1.79,
    "deg": 1.18
   },
-  "printingMoves": 6314,
+  "printingMoves": 6321,
   "meanMm": 0.027,
   "worstMm": 0.028,
-  "heightWorstMm": 0.024,
+  "heightWorstMm": 0.051,
   "withoutTouch": {
    "meanMm": 1.79,
    "worstMm": 1.79
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 0.927,
+  "leastHeadRoomMm": 0.932,
   "fitErrorMm": 0.004
  },
  {
@@ -169,7 +169,7 @@
   "printingMoves": 2103,
   "meanMm": 0.047,
   "worstMm": 0.048,
-  "heightWorstMm": 0.004,
+  "heightWorstMm": 0.013,
   "withoutTouch": {
    "meanMm": 1.95,
    "worstMm": 2.69
@@ -189,7 +189,7 @@
   "printingMoves": 9969,
   "meanMm": 0.021,
   "worstMm": 0.023,
-  "heightWorstMm": 0.005,
+  "heightWorstMm": 0.006,
   "withoutTouch": {
    "meanMm": 2.72,
    "worstMm": 3.19
@@ -206,17 +206,17 @@
    "mm": 2.63,
    "deg": 1.96
   },
-  "printingMoves": 6314,
+  "printingMoves": 6321,
   "meanMm": 0.028,
   "worstMm": 0.028,
-  "heightWorstMm": 0.013,
+  "heightWorstMm": 0.031,
   "withoutTouch": {
    "meanMm": 2.63,
    "worstMm": 2.63
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 0.907,
+  "leastHeadRoomMm": 0.924,
   "fitErrorMm": 0.006
  },
  {
@@ -249,14 +249,14 @@
   "printingMoves": 9969,
   "meanMm": 0.046,
   "worstMm": 0.052,
-  "heightWorstMm": 0.026,
+  "heightWorstMm": 0.023,
   "withoutTouch": {
    "meanMm": 2.45,
    "worstMm": 2.69
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 0.766,
+  "leastHeadRoomMm": 0.763,
   "fitErrorMm": 0.011
  },
  {
@@ -266,17 +266,17 @@
    "mm": 2.53,
    "deg": -0.18
   },
-  "printingMoves": 6314,
+  "printingMoves": 6321,
   "meanMm": 0.08,
   "worstMm": 0.081,
-  "heightWorstMm": 0.036,
+  "heightWorstMm": 0.014,
   "withoutTouch": {
    "meanMm": 2.53,
    "worstMm": 2.53
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 1.217,
+  "leastHeadRoomMm": 1.22,
   "fitErrorMm": 0.018
  },
  {
@@ -289,14 +289,14 @@
   "printingMoves": 2103,
   "meanMm": 0.006,
   "worstMm": 0.009,
-  "heightWorstMm": 0.006,
+  "heightWorstMm": 0.012,
   "withoutTouch": {
    "meanMm": 2.28,
    "worstMm": 3.04
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 0.782,
+  "leastHeadRoomMm": 0.771,
   "fitErrorMm": 0.019
  },
  {
@@ -309,14 +309,14 @@
   "printingMoves": 9969,
   "meanMm": 0.006,
   "worstMm": 0.013,
-  "heightWorstMm": 0.014,
+  "heightWorstMm": 0.016,
   "withoutTouch": {
    "meanMm": 3.09,
    "worstMm": 4.91
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 0.74,
+  "leastHeadRoomMm": 0.758,
   "fitErrorMm": 0.015
  },
  {
@@ -326,10 +326,10 @@
    "mm": 2.81,
    "deg": -1
   },
-  "printingMoves": 6314,
+  "printingMoves": 6321,
   "meanMm": 0.03,
   "worstMm": 0.03,
-  "heightWorstMm": 0.024,
+  "heightWorstMm": 0.054,
   "withoutTouch": {
    "meanMm": 2.81,
    "worstMm": 2.81
@@ -349,14 +349,14 @@
   "printingMoves": 2103,
   "meanMm": 0.028,
   "worstMm": 0.031,
-  "heightWorstMm": 0.018,
+  "heightWorstMm": 0.014,
   "withoutTouch": {
    "meanMm": 2.58,
    "worstMm": 4.58
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 0.481,
+  "leastHeadRoomMm": 0.456,
   "fitErrorMm": 0.005
  },
  {
@@ -369,7 +369,7 @@
   "printingMoves": 9969,
   "meanMm": 0.05,
   "worstMm": 0.061,
-  "heightWorstMm": 0.017,
+  "heightWorstMm": 0.016,
   "withoutTouch": {
    "meanMm": 2.09,
    "worstMm": 4.05
@@ -386,17 +386,17 @@
    "mm": 2.57,
    "deg": -1.17
   },
-  "printingMoves": 6314,
+  "printingMoves": 6321,
   "meanMm": 0.032,
   "worstMm": 0.032,
-  "heightWorstMm": 0.014,
+  "heightWorstMm": 0.024,
   "withoutTouch": {
    "meanMm": 2.57,
    "worstMm": 2.57
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 0.982,
+  "leastHeadRoomMm": 0.992,
   "fitErrorMm": 0.008
  },
  {
@@ -409,14 +409,14 @@
   "printingMoves": 2103,
   "meanMm": 0.013,
   "worstMm": 0.014,
-  "heightWorstMm": 0.01,
+  "heightWorstMm": 0.007,
   "withoutTouch": {
    "meanMm": 0.34,
    "worstMm": 0.45
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 0.869,
+  "leastHeadRoomMm": 0.881,
   "fitErrorMm": 0.011
  },
  {
@@ -429,7 +429,7 @@
   "printingMoves": 9969,
   "meanMm": 0.035,
   "worstMm": 0.04,
-  "heightWorstMm": 0.02,
+  "heightWorstMm": 0.041,
   "withoutTouch": {
    "meanMm": 3,
    "worstMm": 4.22
@@ -446,17 +446,17 @@
    "mm": 1.93,
    "deg": 1.54
   },
-  "printingMoves": 6314,
+  "printingMoves": 6321,
   "meanMm": 0.039,
   "worstMm": 0.039,
-  "heightWorstMm": 0.015,
+  "heightWorstMm": 0.022,
   "withoutTouch": {
    "meanMm": 1.93,
    "worstMm": 1.93
   },
   "headChanges": 3,
   "crashes": 0,
-  "leastHeadRoomMm": 0.984,
+  "leastHeadRoomMm": 0.98,
   "fitErrorMm": 0.008
  },
  {
@@ -469,7 +469,7 @@
   "printingMoves": 2103,
   "meanMm": 0.038,
   "worstMm": 0.04,
-  "heightWorstMm": 0.018,
+  "heightWorstMm": 0.017,
   "withoutTouch": {
    "meanMm": 1.27,
    "worstMm": 1.29

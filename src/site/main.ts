@@ -4,10 +4,11 @@ import accuracy from '../../docs/evidence/accuracy.json';
 import jobsRun from '../../docs/evidence/firmware-jobs.json';
 import mishaps from '../../docs/evidence/mishaps.json';
 import { traceImage, type Design } from '../core/design.ts';
-import { makeLocateFile, makePrintFile, measure, type Measured } from '../core/index.ts';
+import { makeLocateFile, makePrintFile, makeSpotFile, measure, type Measured } from '../core/index.ts';
 import { parseJob, type Job } from '../core/job.ts';
-import { jobName, spotFile } from '../core/locate.ts';
-import { DEG, Refusal, type Hole, type ObjectSpec, type Placement, type Pose, type Shape } from '../core/object.ts';
+import { jobName } from '../core/locate.ts';
+import { CHOICE } from '../core/machine.ts';
+import { DEG, Refusal, toBed, type Hole, type ObjectSpec, type Placement, type Point, type Pose, type Shape } from '../core/object.ts';
 import { compass, dials, rosette, type Palette } from '../core/presets.ts';
 import { DEFAULTS, type Print, type Settings } from '../core/print.ts';
 import { heightAt } from '../core/surface.ts';
@@ -35,6 +36,8 @@ const PALETTES: Record<string, Palette> = {
 };
 
 let chosen = 'Rosette', picture: HTMLImageElement | undefined, opened: Design | undefined;
+/** Fields a job file can have and the form does not show. They must survive opening and saving, because they are part of the job's name. */
+let hiddenDeg = 0, hiddenSettings: Settings = DEFAULTS;
 let truth: Truth, found: Measured | undefined, print: (Print & { report: { ok: boolean } }) | undefined, seed = 11, run = 0;
 const scene = createScene($<HTMLCanvasElement>('view'));
 
@@ -48,8 +51,8 @@ function readObject(): ObjectSpec {
   });
   return { shape, height: num('height'), holes, heatproof: field('heatproof').checked };
 }
-const readPlace = (): Placement => ({ x: num('x'), y: num('y'), deg: 0, within: num('within'), withinDeg: num('withinDeg') });
-const readSettings = (): Settings => ({ ...DEFAULTS, layers: num('layers'), temperature: num('temperature'), bed: num('bed'), edge: num('edge') });
+const readPlace = (): Placement => ({ x: num('x'), y: num('y'), deg: hiddenDeg, within: num('within'), withinDeg: num('withinDeg') });
+const readSettings = (): Settings => ({ ...hiddenSettings, layers: num('layers'), temperature: num('temperature'), bed: num('bed'), edge: num('edge') });
 
 function drawn(paint: (g: CanvasRenderingContext2D, w: number, h: number) => void, aspect: number) {
   const w = aspect >= 1 ? 480 : Math.round(480 * aspect), h = Math.max(8, Math.round(w / aspect));
@@ -211,8 +214,29 @@ async function makePrint() {
 const shades = (p: Print) => p.colours.map((c) => c ?? '#000000');
 const lift = (object: ObjectSpec) => (p: { x: number; y: number }, layer: number) => (virtual() ? realTop(object, truth, p) - truth.heightError : heightAt(found!.surface, p)) + 0.25 + (layer + 1) * 0.35;
 
+/** Object moved after it was found: play the check at the start of the print file up to the touch that meets nothing. */
+async function stopped(object: ObjectSpec, by: Point) {
+  const mine = ++run, was = found!.found.pose, top = object.height + truth.heightError, wait = (ms: number) => new Promise((r) => setTimeout(r, still.matches ? 0 : ms));
+  buttons(true); scene.setPrint(undefined, [], 0, () => 0);
+  say('Checking that the object is where it was found…');
+  // The side it moved away from is where a touch misses. After a large move, the top just inside that side is bare too.
+  const [dx, dy] = [by.x, by.y], k = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y', out = -Math.sign(k === 'x' ? dx : dy);
+  const s = object.shape, half = s.kind === 'circle' ? s.diameter / 2 : (k === 'x' ? s.width : s.depth) / 2;
+  const at = (d: number): Point => toBed(was, k === 'x' ? { x: out * d, y: 0 } : { x: 0, y: out * d });
+  const far = Math.hypot(dx, dy) > CHOICE.guardInset + 0.5;
+  const path: [Point, number][] = far ? [[at(0), top + 9], [at(0), top], [at(0), top + 9], [at(half - CHOICE.guardInset), top + 9], [at(half - CHOICE.guardInset), top - CHOICE.gate]]
+    : [[at(0), top + 9], [at(0), top], [at(0), top + 9], [at(half + CHOICE.gateStart), top + 9], [at(half + CHOICE.gateStart), top - 1], [at(half + 0.7), top - 1]];
+  for (const [p, z] of path) { scene.moveHead(p, z); await wait(420); if (mine !== run) return; }
+  buttons();
+  say(`Stopped before any plastic. The object moved ${Math.hypot(dx, dy).toFixed(1)} mm after it was found, so a touch met nothing. Find it again.`, true);
+}
+
 async function lay() {
   if (!found) return;
+  if (virtual()) {
+    const by = { x: truth.pose.x - found.found.pose.x, y: truth.pose.y - found.found.pose.y };
+    if (Math.max(Math.abs(by.x), Math.abs(by.y)) > CHOICE.gate) { await stopped(readObject(), by); return; }
+  }
   if (!print) await makePrint();
   const p = print;
   if (!p) return;
@@ -264,17 +288,25 @@ $('save-find').onclick = () => attempt(() => {
   say('Saved. Run it on your U1, then paste the console text in step 3.');
 });
 $('save-spot').onclick = () => attempt(() => {
-  const object = readObject(), place = readPlace();
-  save(`printonto-0-spot-${jobName(object, place)}.gcode`, spotFile(object, place));
+  const object = readObject(), place = readPlace(), { gcode, report } = makeSpotFile(object, place);
+  if (!report.ok) throw new Refusal('check', `Safety check failed on line ${report.problems[0]!.line}: ${report.problems[0]!.text}`);
+  save(`printonto-0-spot-${jobName(object, place)}.gcode`, gcode);
   say('Saved. Run it with nothing on the bed and mark the four points with tape.');
 });
 $('read').onclick = () => attempt(() => {
+  forget();   // first, so that a failed run never leaves an older print file on offer
   const object = readObject(), place = readPlace(), m = measure(object, place, field('console').value);
-  forget(); showFound(object, place, m); scene.setPose(m.found.pose);
+  showFound(object, place, m); scene.setPose(m.found.pose);
   say('Found it. The object is shown where your printer touched it.');
   void makePrint();
 });
-$('save-print').onclick = () => { if (print?.report.ok) { save(`printonto-2-print-${jobName(readObject(), readPlace())}.gcode`, print.gcode); say('Saved. Do not touch the object before you print this.'); } };
+$('save-print').onclick = () => {
+  if (!print?.report.ok) return;
+  const name = jobName(readObject(), readPlace());
+  // Made for a virtual object, so it must not look like something to print. A real run would also stop at its first touch.
+  if (virtual()) { save(`simulated-print-${name}.txt`, `; SIMULATED. Made for the virtual printer on the website. Do not print this.\n${print.gcode}`); say('Saved as text, to read. To print, choose "My U1" in step 3.'); return; }
+  save(`printonto-2-print-${name}.gcode`, print.gcode); say('Saved. Do not touch the object before you print this.');
+};
 $('save-job').onclick = () => attempt(() => {
   const object = readObject(), place = readPlace();
   const job: Job = { version: 1, object, place, design: readDesign(object), settings: readSettings() };
@@ -289,6 +321,7 @@ $<HTMLInputElement>('open-job').onchange = async (e) => {
     fillObject(job.object);
     field('x').valueAsNumber = job.place.x; field('y').valueAsNumber = job.place.y; field('within').valueAsNumber = job.place.within; field('withinDeg').valueAsNumber = job.place.withinDeg;
     for (const k of ['layers', 'temperature', 'bed', 'edge'] as const) field(k).valueAsNumber = job.settings[k];
+    hiddenDeg = job.place.deg; hiddenSettings = job.settings;
     opened = job.design; choose('Job file'); reset(job.place);
   });
 };
@@ -315,10 +348,11 @@ function show() {
     e.hidden = d === 'palette' ? ['Picture', 'Job file'].includes(chosen) : d !== chosen.toLowerCase();
   }
   for (const e of form.querySelectorAll<HTMLElement>('[data-printer]')) e.hidden = (e.dataset.printer === 'virtual') !== virtual();
+  $('save-print').textContent = virtual() ? 'Save the simulated file as text' : 'Download the print file';
 }
 function choice(name: string, act: () => void) { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.onclick = act; return b; }
 
-$('examples').replaceChildren(...Object.entries(EXAMPLES).map(([name, e]) => choice(name, () => { fillObject(e.object); field('size').valueAsNumber = e.size; choose(e.design); crooked(); })));
+$('examples').replaceChildren(...Object.entries(EXAMPLES).map(([name, e]) => choice(name, () => { hiddenDeg = 0; hiddenSettings = DEFAULTS; fillObject(e.object); field('size').valueAsNumber = e.size; choose(e.design); crooked(); })));
 $('designs').replaceChildren(...DESIGNS.map((name) => choice(name, () => { choose(name); void redesign(); })));
 
 async function redesign() {
@@ -347,8 +381,10 @@ $<HTMLInputElement>('blind').onchange = (e) => { run++; scene.moveHead(undefined
 scene.onDrag((p) => {
   if (!virtual()) return;
   const place = readPlace(), dx = p.x - place.x, dy = p.y - place.y, d = Math.hypot(dx, dy), k = d > place.within ? place.within / d : 1;
-  if (found || print || $<HTMLInputElement>('blind').checked) forget();
+  if ($<HTMLInputElement>('blind').checked) forget();
+  run++; scene.moveHead(undefined); scene.setPrint(undefined, [], 0, () => 0); scene.clearTouches();
   setTruth({ x: place.x + dx * k, y: place.y + dy * k, deg: truth.pose.deg });
+  if (found) { scene.setFound(found.found.pose); buttons(); $('find').classList.add('main'); say('You moved it after it was found. The red line is where the printer thinks it is. Print on it to see what happens.'); return; }
   say(k < 1 ? `That is as far as ${place.within} mm goes. You can change this under "Where it goes on the bed".` : 'Now find it.');
 });
 $('view').addEventListener('keydown', (e) => {
@@ -365,7 +401,7 @@ $('view').addEventListener('keydown', (e) => {
   const moves = jobsRun.reduce((s, j) => s + j.printingMoves, 0), crashes = jobsRun.reduce((s, j) => s + j.crashes, 0);
   $('evidence').textContent = `${jobsRun.length} complete jobs ran through Snapmaker's U1 firmware against objects in random spots. The worst of ${moves.toLocaleString('en')} printed moves landed ${worst.toFixed(2)} mm from where it belonged. Without finding the object first, the average was ${blindMean.toFixed(1)} mm. ${crashes === 0 ? 'The nozzle and the head body hit nothing.' : `There were ${crashes} crashes.`} A further ${accuracy.accuracy.reduce((s, a) => s + a.runs, 0).toLocaleString('en')} placements were solved without the firmware, with a worst error of ${Math.max(...accuracy.accuracy.map((a) => a.worstMm)).toFixed(2)} mm. All of this is simulation.`;
   const plain = (o: string) => (o === 'finished' ? 'Printed as normal' : o === 'accepted' ? 'Found as normal' : o.startsWith('refused') ? 'The app refused to make a print file' : 'The printer stopped');
-  $('mishaps').replaceChildren(...mishaps.filter((m) => !/0\.05 mm to|0\.1 mm to|0\.5 mm to|1 degrees|3 degrees|to the back/.test(m.what)).map((m) => {
+  $('mishaps').replaceChildren(...mishaps.filter((m) => /^(moved (0|0\.2|1|8) mm to the right|turned (0\.5|10) degrees|lifted|swapped|taken|never|6 mm|domed|sliding)/.test(m.what)).map((m) => {
     const tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');
     a.textContent = m.what.replace('moved 0 mm to the right', 'where the first file left it'); b.textContent = plain(m.outcome); tr.append(a, b); return tr;
   }));

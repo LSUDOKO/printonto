@@ -1,6 +1,6 @@
 import { check, type Report } from './check.ts';
 import type { Design } from './design.ts';
-import { locateFile, readConsole } from './locate.ts';
+import { locateFile, readConsole, spotFile } from './locate.ts';
 import { CHOICE } from './machine.ts';
 import { DEG, toObject, type ObjectSpec, type Placement } from './object.ts';
 import { DEFAULTS, printFile, type Print, type Settings } from './print.ts';
@@ -8,6 +8,12 @@ import { locate, type Answers, type Found } from './solve.ts';
 import { fitSurface, heightAt, type Surface } from './surface.ts';
 
 export type Measured = { answers: Answers; found: Found; surface: Surface };
+
+/** Step 0. Returns the file that shows where the object goes, and its safety report. */
+export function makeSpotFile(object: ObjectSpec, place: Placement): { gcode: string; report: Report } {
+  const gcode = spotFile(object, place);
+  return { gcode, report: check(gcode, object, place, 'spot') };
+}
 
 /** Step 1. Returns the touch file and its safety report. */
 export function makeLocateFile(object: ObjectSpec, place: Placement): { gcode: string; report: Report } {

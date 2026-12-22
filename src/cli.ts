@@ -1,9 +1,9 @@
 /** Command line for people who script their printer. Same code and same checks as the website. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { makeLocateFile, makePrintFile, measure } from './core/index.ts';
+import { makeLocateFile, makePrintFile, makeSpotFile, measure } from './core/index.ts';
 import { parseJob } from './core/job.ts';
-import { jobName, spotFile } from './core/locate.ts';
+import { jobName } from './core/locate.ts';
 import { Refusal } from './core/object.ts';
 
 const HELP = `PrintOnto: print on an object that is already on the bed of a Snapmaker U1.
@@ -34,7 +34,7 @@ export async function main(args: string[], log = console.log): Promise<number> {
   const job = parseJob(readFileSync(first, 'utf8')), name = jobName(job.object, job.place);
   const write = (step: string, gcode: string) => { const file = values.out ?? `printonto-${step}-${name}.gcode`; writeFileSync(file, gcode); log(`Wrote ${file}`); };
   const passed = (r: { ok: boolean; problems: { line: number; text: string }[] }) => { if (!r.ok) throw new Refusal('check', `Safety check failed on line ${r.problems[0]!.line}: ${r.problems[0]!.text}`); };
-  if (command === 'spot') { write('0-spot', spotFile(job.object, job.place)); return 0; }
+  if (command === 'spot') { const f = makeSpotFile(job.object, job.place); passed(f.report); write('0-spot', f.gcode); return 0; }
   if (command === 'find') { const f = makeLocateFile(job.object, job.place); passed(f.report); write('1-find', f.gcode); return 0; }
   if (command === 'print' && second) {
     const m = measure(job.object, job.place, readFileSync(second, 'utf8')), p = makePrintFile(job.object, job.place, m, job.design, job.settings);

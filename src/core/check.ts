@@ -14,16 +14,19 @@ export type Report = { ok: boolean; problems: Problem[]; facts: { lines: number;
 const NUMBER = '-?\\d+(?:\\.\\d+)?';
 /** Every command the files may use, and the exact form of its settings. Anything else is refused. */
 const ALLOWED: Record<string, RegExp> = Object.fromEntries(Object.entries({
-  G1: `(?: [XYZEF]${NUMBER})+`, G28: `(?: X Y Z_HOP${NUMBER}| Z I${NUMBER} J${NUMBER})`, G90: '', G91: '', M83: '', G92: ' Z0',
+  G1: `(?: [XYZEF]${NUMBER})+`, G28: `(?: X Y Z_HOP${NUMBER}| Z I${NUMBER} J${NUMBER})`, G90: '', G91: '', M83: '', G92: ` Z${NUMBER}`,
   M84: '', M107: '', M400: '', M106: ' S\\d+', M104: '(?: S\\d+| S\\d+ T[0-3])', M109: ' S\\d+', M140: ' S\\d+', M204: ' S\\d+', M220: ' S100',
   T0: '(?: A0)?', T1: '', T2: '', T3: '', BED_MESH_CLEAR: '', GET_POSITION: '', PARK_EXTRUDER: '', TURN_OFF_HEATERS: '', PRINT_END: '',
   MOVE_TO_DISCARD_FILAMENT_POSITION: '', ROUGHLY_CLEAN_NOZZLE_WITH_DISCARD: '', MOVE_TO_XY_IDLE_POSITION_EXTRUDER: '',
   SM_PRINT_PREEXTRUDE_FILAMENT: ' INDEX=[0-3] FORCE=1 TEMP=\\d+', SET_PRINT_STATS_INFO: '(?: TOTAL_LAYER=\\d+)? CURRENT_LAYER=\\d+',
+  G4: ' P\\d+', TEMPERATURE_WAIT: ' SENSOR=extruder MAXIMUM=\\d+',
   RESPOND: ' TYPE=echo MSG="PrintOnto [\\w ]+"',
   PROBE: ` SAMPLES_AXIS=[012](?: SAMPLE_DIR=-?1)? SAMPLE_DIST(?:_Z)?=${NUMBER}(?: [A-Z_]+=${NUMBER})+`,
 }).map(([k, v]) => [k, new RegExp(`^${v}$`)]));
 
-export function check(text: string, object: ObjectSpec, place: Placement, print?: { found: Found; surface: Surface; edge: number }): Report {
+/** `file` is what the print file was made from. Leave it out for the touch file. 'spot' is the file for an empty bed. */
+export function check(text: string, object: ObjectSpec, place: Placement, file?: { found: Found; surface: Surface; edge: number } | 'spot'): Report {
+  const spot = file === 'spot', print = spot ? undefined : file;
   const problems: Problem[] = [];
   const facts = { lines: 0, touches: 0, headChanges: 0, extrusions: 0, highestTemperature: 0, closestHeadRoom: Infinity };
   let line = 0;
@@ -40,9 +43,10 @@ export function check(text: string, object: ObjectSpec, place: Placement, print?
 
   // Machine state. `z` is measured from the plate, or from the top of the object once a touch file has set Z0 there.
   let absolute = true, relativeE = false, z: number | undefined, xy: Point | undefined, homedXY = false, head = -1;
-  let onTop = false, meshCleared = false, nozzle = 0, extruded = 0, ended = false, touchedAt: number | undefined, retracted = 0, sides = 0;
+  let onTop = false, meshCleared = false, nozzle = 0, extruded = 0, ended = false, touchedAt: number | undefined, retracted = 0, sides = 0, tops = 0;
   const target = [0, 0, 0, 0];
-  const highEnough = () => (z === undefined ? homedXY : onTop ? z >= CHOICE.travelClearance - 1e-6 : z >= (print ? peak : object.height + CHOICE.heightTolerance) + CHOICE.travelClearance - 0.51);
+  let cool = false, zeroed = false;
+  const highEnough = () => (spot ? (z === undefined ? homedXY : z >= 10) : z === undefined ? homedXY : onTop ? z >= CHOICE.travelClearance - 1e-6 : z >= (print ? peak : object.height + CHOICE.heightTolerance) + CHOICE.travelClearance - 0.51);
 
   for (const raw of text.split('\n')) {
     line++;
@@ -63,8 +67,10 @@ export function check(text: string, object: ObjectSpec, place: Placement, print?
     else if (name === 'M84') { homedXY = false; z = undefined; }
     else if (name === 'BED_MESH_CLEAR') meshCleared = true;
     else if (name === 'G92') {
-      if (touchedAt === undefined || onTop || print) bad('zero', 'Height zero may only be set once, right after the first touch of the object.');
-      onTop = true; z = 0;
+      const value = word('Z')!, wanted = print && xy ? top(xy) - U1.touchPress : 0;
+      if (touchedAt === undefined || zeroed) bad('zero', 'The height may only be set once, right after the first touch of the object.');
+      if (Math.abs(value - wanted) > 0.01) bad('zero', `The height is set to ${value} and should be ${wanted.toFixed(2)}.`);
+      zeroed = true; onTop = !print; z = value;
     } else if (name === 'G28') {
       if (rest.startsWith(' X')) {
         homedXY = true; z = undefined; xy = undefined;
@@ -84,6 +90,7 @@ export function check(text: string, object: ObjectSpec, place: Placement, print?
       head = Number(name[1]); nozzle = target[head]!; xy = undefined; retracted = 0;
     } else if (name === 'M104' || name === 'M109') {
       const s = word('S')!, t = word('T') ?? head;
+      cool = false;
       facts.highestTemperature = Math.max(facts.highestTemperature, s);
       if (s > 260 || s > U1.maxNozzle) bad('temperature', `${s} degrees is above the 260 degree limit.`);
       if (t < 0) bad('temperature', 'A temperature is set before any head is chosen.'); else target[t] = s;
@@ -93,10 +100,16 @@ export function check(text: string, object: ObjectSpec, place: Placement, print?
       if (!homedXY) bad('home', 'A stock macro moves the head before homing.');
       if (!highEnough()) bad('change height', 'A stock macro moves the head while the nozzle is low over the object.');
       if (name.startsWith('SM_') && !print) bad('extrusion', 'The touch file must not push filament.');
-      if (name.startsWith('SM_') && word('INDEX') !== head) bad('head', 'The wrong head is primed.');
+      if (name.startsWith('SM_')) {
+        const s = word('TEMP')!;
+        facts.highestTemperature = Math.max(facts.highestTemperature, s);
+        if (s > 260) bad('temperature', `${s} degrees is above the 260 degree limit.`);
+        if (word('INDEX') !== head) bad('head', 'The wrong head is primed.');
+      }
       xy = undefined; retracted = 0;
     } else if (name === 'PROBE') {
       facts.touches++;
+      if (spot) bad('empty bed', 'The spot file must not touch anything.');
       const axis = word('SAMPLES_AXIS')!, far = axis === 2 ? word('SAMPLE_DIST_Z') : word('SAMPLE_DIST');
       if (z === undefined || !xy) { bad('home', 'A touch happens at an unknown position.'); continue; }
       if (!meshCleared) bad('mesh', 'A stored bed mesh is still active, so heights would be bent.');
@@ -107,10 +120,13 @@ export function check(text: string, object: ObjectSpec, place: Placement, print?
         const overPlate = outside(xy) > U1.bodyRadius;
         const lowest = z - far;
         if (onTop ? lowest < -CHOICE.maxRelief - 1e-6 : overPlate ? lowest < -3 : lowest < 0.99) bad('touch limit', `A missed touch would end at Z${lowest.toFixed(1)}.`);
+        if (print && !overPlate && lowest < top(xy) - CHOICE.gate - 0.01) bad('touch limit', `A touch of the top may go ${(top(xy) - lowest).toFixed(2)} mm too deep.`);
+        if (!overPlate) tops++;
         if (!overPlate) touchedAt = onTop ? 0 : object.height;
-        z = onTop ? 0 : overPlate ? 0 : object.height;   // the answer is unknown here, so later rules use the expected height
+        z = onTop ? 0 : overPlate ? 0 : print ? top(xy) : object.height;   // the answer is unknown here, so later rules use the expected height
       } else {
         sides++;
+        if (print && (tops < 5 || !zeroed)) bad('gate', 'The nozzle goes down beside the object before the top was checked in five places.');
         const down = onTop ? -z : top(xy) - z;
         if (down > CHOICE.sideDepth + 0.6) bad('side depth', `A side is touched ${down.toFixed(1)} mm below the top. The head has room for ${U1.bodyHeight}.`);
         if (down < 0.3) bad('side depth', 'A side touch passes over the top of the object.');
@@ -134,10 +150,13 @@ export function check(text: string, object: ObjectSpec, place: Placement, print?
         if (xy && (xy.x < U1.axis.x[0] || xy.x > U1.axis.x[1] || xy.y < 0 || xy.y > U1.dockY - 1)) bad('bounds', `X${xy.x} Y${xy.y} is outside the print area.`);
       }
       if (dz !== undefined) z = absolute ? dz : fromZ + dz;
+      // A touch file counts from the top of the object, which may be lower than typed.
+      if (z < (onTop ? CHOICE.heightTolerance - object.height : 0) + 0.3) bad('plate', 'The nozzle would hit the plate.');
+      if (spot && z < 15 && !cool) bad('hot', 'The nozzle comes down to the hands of a person before it is cold.');
       if (z > U1.axis.z[1]) bad('bounds', `Z${z} is higher than the printer can go.`);
 
       // Follow the move in 0.5 mm steps and look at what is under the nozzle and under the head body.
-      if (xy) {
+      if (xy && !spot) {
         const start = from ?? xy, steps = Math.max(1, Math.ceil(Math.hypot(xy.x - start.x, xy.y - start.y) / 0.5));
         for (let i = 0; i <= steps; i++) {
           const p = { x: start.x + ((xy.x - start.x) * i) / steps, y: start.y + ((xy.y - start.y) * i) / steps };
@@ -150,7 +169,8 @@ export function check(text: string, object: ObjectSpec, place: Placement, print?
             continue;
           }
           const gap = h - top(p);
-          if (d < Math.min(...print.found.offsets, 1) - 0.1 && gap < 0.1) { bad('crash', `The nozzle would be ${(-gap).toFixed(2)} mm inside the object.`); break; }
+          const rising = z > fromZ && x === undefined && y === undefined;   // straight up out of a touch
+          if (!rising && d < Math.min(...print.found.offsets, 1) - 0.1 && gap < 0.1) { bad('crash', `The nozzle would be ${(-gap).toFixed(2)} mm inside the object.`); break; }
           if (d < U1.bodyRadius) {
             const room = h + U1.bodyHeight - peak;
             facts.closestHeadRoom = Math.min(facts.closestHeadRoom, room);
@@ -182,6 +202,8 @@ export function check(text: string, object: ObjectSpec, place: Placement, print?
           }
         }
       }
+    } else if (name === 'TEMPERATURE_WAIT') {
+      cool = target.every((t) => t === 0) && word('MAXIMUM')! <= 45;
     } else if (name === 'PRINT_END' || name === 'TURN_OFF_HEATERS') {
       if (!highEnough()) bad('change height', 'The job ends while the nozzle is low over the object.');
       if (name === 'PRINT_END') ended = true;
@@ -189,7 +211,7 @@ export function check(text: string, object: ObjectSpec, place: Placement, print?
     }
   }
   if (target.some((t) => t > 0)) bad('end', 'Heaters are still on at the end.');
-  if (print ? !ended : sides < 7) bad('end', print ? 'The file has no PRINT_END.' : 'The file touches fewer than seven sides.');
+  if (!spot && (print ? !ended : sides < 7)) bad('end', print ? 'The file has no PRINT_END.' : 'The file touches fewer than seven sides.');
   if (print && extruded <= 0) bad('empty', 'The file prints nothing.');
   return { ok: problems.length === 0, problems, facts };
 }

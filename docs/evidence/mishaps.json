@@ -4,21 +4,27 @@
   "file": "print",
   "outcome": "finished",
   "plasticOnObject": true,
-  "crashes": 0
+  "crashes": 0,
+  "worstMm": 0.022,
+  "heightWorstMm": 0.017
  },
  {
   "what": "moved 0.05 mm to the right",
   "file": "print",
   "outcome": "finished",
   "plasticOnObject": true,
-  "crashes": 0
+  "crashes": 0,
+  "worstMm": 0.067,
+  "heightWorstMm": 0.017
  },
  {
   "what": "moved 0.1 mm to the right",
   "file": "print",
   "outcome": "finished",
   "plasticOnObject": true,
-  "crashes": 0
+  "crashes": 0,
+  "worstMm": 0.116,
+  "heightWorstMm": 0.017
  },
  {
   "what": "moved 0.2 mm to the right",
@@ -88,7 +94,9 @@
   "file": "print",
   "outcome": "finished",
   "plasticOnObject": true,
-  "crashes": 0
+  "crashes": 0,
+  "worstMm": 0.159,
+  "heightWorstMm": 0.017
  },
  {
   "what": "turned 0.5 degrees",
@@ -120,6 +128,80 @@
  },
  {
   "what": "turned -1 degrees",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 5 mm to the right",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 8 mm to the right",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 20 mm to the right",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "moved 8 mm to the front",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "turned 10 degrees",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "turned -10 degrees",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "turned 45 degrees",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "lifted 0.5 mm by something under it",
+  "file": "print",
+  "outcome": "finished",
+  "plasticOnObject": true,
+  "crashes": 0,
+  "worstMm": 0.022,
+  "heightWorstMm": 0.017
+ },
+ {
+  "what": "lifted 5 mm by something under it",
+  "file": "print",
+  "outcome": "finished",
+  "plasticOnObject": true,
+  "crashes": 0,
+  "worstMm": 0.022,
+  "heightWorstMm": 0.017
+ },
+ {
+  "what": "swapped for one 1 mm lower",
   "file": "print",
   "outcome": "stopped by the firmware: No trigger on probe after full movement",
   "plasticOnObject": false,

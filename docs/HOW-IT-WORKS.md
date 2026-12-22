@@ -38,11 +38,17 @@ The design is cut to the object, with a bare margin around the outline and the h
 
 ## 5. The check before printing
 
-The print file first touches all four sides again. Each touch may travel only 0.2 mm further than where that side was. If the object moved away from any touch, that touch finds nothing, the firmware reports an error and the job stops. A shift in any direction moves at least one side away. Small turns are the weak spot. 0.2° still passed in the test and 0.5° did not.
+A G-code file cannot read a measurement. It can only fail, because a touch that finds nothing stops the job. So the print file asks each question in such a way that a wrong answer is a missed touch.
+
+1. **Is it there, and how high?** The nozzle comes down near the middle from more than 10 mm above the top. A missing or lower object stops the job. The height where it touches becomes the new height for the whole print, so an object that now lies on a chip or a shim is not printed into.
+2. **Is it safe to go down beside it?** The nozzle touches the top 2.5 mm inside each edge. When an object slides or turns, two spots straight across from each other move by the same amount. If the right edge came closer to where the nozzle will go down, the spot just inside the left edge is now bare. The job stops with the nozzle still above the object.
+3. **Are the sides where they were?** The nozzle goes down beside the object and touches each side. It may travel only 0.2 mm further than last time.
+
+What still gets through is a move of less than about 0.2 mm along both axes, or a turn that moves no touched spot by more than that. On the 98 mm tile, 0.2° passed and 0.5° did not. On a smaller object a larger angle passes, but its edge still ends up within about 0.35 mm.
 
 ## 6. The safety check
 
-`src/core/check.ts` reads the finished file line by line, as text. It shares the printer's limits and the measured surface with the code that wrote the file, and nothing else. Commands that are not on its list are refused. It follows each move in 0.5 mm steps and looks at what is under the nozzle and under the head body. If anything is wrong, the app does not offer the file. The tests feed it 44 files that were broken on purpose, and it finds every one.
+`src/core/check.ts` reads the finished file line by line, as text. It shares the printer's limits and the measured surface with the code that wrote the file, and nothing else. Commands that are not on its list are refused. It follows each move in 0.5 mm steps and looks at what is under the nozzle and under the head body. If anything is wrong, the app does not offer the file. The spot file and the touch file go through it too. The tests feed it 55 files that were broken on purpose, and it finds every one.
 
 ## Limits
 

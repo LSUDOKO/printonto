@@ -64,19 +64,25 @@ class VirtualU1:
         self.press = t["press"]                # the sensor answers after the tip has pressed in this far
         self.push = t.get("pushPerTouch", 0.)
         self.shift = [0., 0., t["startZ"]]     # physical position = commanded position + shift
-        self.homed_xy = self.probing = False
+        self.homed_xy = self.probing = self.stopped = False
         self.console, self.moves, self.touches, self.crashes = [], [], [], []
         self.lowest_gap = 1e9
         self.printer.register_event_handler("klippy:connect", self.connect)
         self.gcode = self.printer.lookup_object("gcode")
         self.gcode.register_command("HOMING_PRECISE_COREXY_ADVANCED", self.cmd_xy_homed)
         self.gcode.register_command("VIRTUAL_REPORT", self.cmd_report)
+        self.gcode.register_command("TIMELAPSE_STOP", lambda gcmd: None)   # part of the camera, called by CANCEL_PRINT
         self.gcode.register_output_handler(self.said)
 
     def said(self, msg):
+        if self.stopped:
+            return
         self.console.append(msg)
-        if msg.startswith("!!"):      # batch mode quits on the first error, so save what happened now
+        if msg.startswith("!!"):
+            # A real print stops at the line that failed. Batch mode still runs the lines it has already read, so the
+            # record ends here.
             self.write_report()
+            self.stopped = True
 
     def connect(self):
         self.toolhead = th = self.printer.lookup_object("toolhead")
@@ -125,7 +131,7 @@ class VirtualU1:
         a, b = self.physical(start), self.physical(end)
         if self.homed_xy:
             self.moves.append([round(v, 5) for v in (*b, end[3] - start[3], speed)] + [tool])
-        if self.probing or not self.homed_xy:
+        if not self.homed_xy:
             return
         length = math.dist(a, b)
         for i in range(int(length / 0.5) + 2):
@@ -134,7 +140,7 @@ class VirtualU1:
             if y > DOCK_Y:
                 continue
             gap = z - self.rest_height(x, y)
-            if gap < -GRAZE and math.dist((x, y, z), self.contact) > 3 * (self.press + GRAZE):
+            if not self.probing and gap < -GRAZE and math.dist((x, y, z), self.contact) > 3 * (self.press + GRAZE):
                 return self.crash("nozzle", x, y, z, gap)
             # The head body starts bodyHeight above the tip. Its footprint is a circle of bodyRadius.
             if self.thing.edge(x, y) < self.body_radius:
@@ -179,8 +185,6 @@ class VirtualU1:
         finally:
             self.probing = False
         self.contact = x, y, z = self.physical(stop)
-        if self.thing.edge(x, y) < self.body_radius and z + self.body_height < self.peak():
-            self.crash("head body", x, y, z, z + self.body_height - self.peak())
         self.touches.append([round(v, 4) for v in self.physical(stop)] + ["side" if sideways else "top"])
         if sideways and self.push:          # an object that is not held down slides along with the push
             self.thing.x += self.push * (b[0] - a[0]) / length
@@ -201,6 +205,8 @@ class VirtualU1:
         self.write_report()
 
     def write_report(self):
+        if self.stopped:
+            return
         with open(os.environ["VIRTUAL_U1_REPORT"], "w") as f:
             json.dump(dict(console="\n".join(self.console), moves=self.moves, touches=self.touches, crashes=self.crashes,
                            leastHeadRoom=round(self.lowest_gap, 3) if self.lowest_gap < 1e9 else None,
