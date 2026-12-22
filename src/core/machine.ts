@@ -42,6 +42,8 @@ export const CHOICE = {
    * nozzle by more than this and a nozzle radius, that spot is bare and the job stops while the nozzle is still above it.
    */
   guardInset: 2.5,
+  /** Those touches may go only this much lower than last time, so an object with a wedge under one edge is caught too. Half a layer. */
+  guardGate: 0.1,
   /** The side approach starts this far out. Must stay larger than guardInset plus gate and a worn nozzle. */
   gateStart: 6,
   /** The object may differ this much from the width or diameter you typed. */

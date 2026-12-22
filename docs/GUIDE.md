@@ -31,7 +31,7 @@ Do not use anything that melts, burns, breaks when pressed or gives off fumes wh
 4. **Touch file.** Run it. It takes a few minutes and pushes no filament.
 5. Open the printer's console in Fluidd. Select everything and copy it. Paste it into the app and press **Read the console text**.
 6. Check the numbers. "Off the mark by" should match what you see on the bed.
-7. **Print file.** Download it and run it without touching the object. It feels the top and all four sides again first.
+7. **Print file.** Download it and run it without touching the object. If you did pick it up, go back to step 4. It feels the top and all four sides again first.
 
 Do not start either file from a slicer, and do not edit them.
 

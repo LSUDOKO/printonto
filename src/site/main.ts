@@ -8,7 +8,7 @@ import { makeLocateFile, makePrintFile, makeSpotFile, measure, type Measured } f
 import { parseJob, type Job } from '../core/job.ts';
 import { jobName } from '../core/locate.ts';
 import { CHOICE } from '../core/machine.ts';
-import { DEG, Refusal, toBed, type Hole, type ObjectSpec, type Placement, type Point, type Pose, type Shape } from '../core/object.ts';
+import { DEG, Refusal, toBed, type Hole, type ObjectSpec, type Placement, type Point, type Pose, type Shape, toObject } from '../core/object.ts';
 import { compass, dials, rosette, type Palette } from '../core/presets.ts';
 import { DEFAULTS, type Print, type Settings } from '../core/print.ts';
 import { heightAt } from '../core/surface.ts';
@@ -220,11 +220,11 @@ async function stopped(object: ObjectSpec, by: Point) {
   buttons(true); scene.setPrint(undefined, [], 0, () => 0);
   say('Checking that the object is where it was found…');
   // The side it moved away from is where a touch misses. After a large move, the top just inside that side is bare too.
-  const [dx, dy] = [by.x, by.y], k = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y', out = -Math.sign(k === 'x' ? dx : dy);
+  const { x: dx, y: dy } = toObject({ x: 0, y: 0, deg: was.deg }, by), k = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y', out = -Math.sign(k === 'x' ? dx : dy);
   const s = object.shape, half = s.kind === 'circle' ? s.diameter / 2 : (k === 'x' ? s.width : s.depth) / 2;
   const at = (d: number): Point => toBed(was, k === 'x' ? { x: out * d, y: 0 } : { x: 0, y: out * d });
-  const far = Math.hypot(dx, dy) > CHOICE.guardInset + 0.5;
-  const path: [Point, number][] = far ? [[at(0), top + 9], [at(0), top], [at(0), top + 9], [at(half - CHOICE.guardInset), top + 9], [at(half - CHOICE.guardInset), top - CHOICE.gate]]
+  const far = Math.max(Math.abs(dx), Math.abs(dy)) > CHOICE.guardInset + 0.7;
+  const path: [Point, number][] = far ? [[at(0), top + 9], [at(0), top], [at(0), top + 9], [at(half - CHOICE.guardInset), top + 9], [at(half - CHOICE.guardInset), top - CHOICE.guardGate]]
     : [[at(0), top + 9], [at(0), top], [at(0), top + 9], [at(half + CHOICE.gateStart), top + 9], [at(half + CHOICE.gateStart), top - 1], [at(half + 0.7), top - 1]];
   for (const [p, z] of path) { scene.moveHead(p, z); await wait(420); if (mine !== run) return; }
   buttons(); $('find').classList.add('main'); $('lay').classList.remove('main');

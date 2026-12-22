@@ -84,6 +84,6 @@ export function virtualConsole(object: ObjectSpec, place: Placement, truth: Trut
     out.push(say(t.axis, stop + (t.axis === 'x' ? hx : hy)));
     pose[t.axis] += t.dir * truth.slide;
   }
-  out.push(mark('end'));
+  out.push('// park extruder !!!', mark('end'));   // the U1 really says it like this
   return out.join('\n');
 }

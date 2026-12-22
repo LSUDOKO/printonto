@@ -40,8 +40,8 @@ One touch cannot say where an edge is, because nobody knows the exact width of t
 | Complete jobs through Snapmaker's firmware | 24 of 24 finished, no crashes |
 | Worst place error of any printed move | 0.081 mm |
 | Average error of the same prints without touching first | 2.3 mm |
-| A 98 mm tile moved by 0.3 mm or more, or turned by 0.5° or more, before printing | the firmware stopped before any plastic, all 20 times |
-| Deliberately broken files | all 55 caught by the safety check |
+| A 98 mm tile moved by 0.3 to 20 mm, or turned by 0.5° to 45°, before printing | the firmware stopped before any plastic, all 20 times |
+| Deliberately broken files | all 58 caught by the safety check |
 
 These numbers rest on [assumptions](docs/CLAIMS.md#what-the-simulation-assumes), above all that a touch repeats within 0.01 mm. If a real U1 is three times worse, the app refuses about four in ten placements instead of printing them wrong. [Every result](docs/EVAL.md) includes the point where it stops working. [Every number and its source](docs/CLAIMS.md).
 
@@ -68,7 +68,7 @@ npm run cli -- print job.json console.txt
 ## Check it yourself
 
 ```sh
-npm test                    # solver, files, 55 broken files, command line
+npm test                    # solver, files, 58 broken files, command line
 npm run build && npm run test:site   # the website in a real browser (needs Chrome)
 npm run firmware:build      # Snapmaker's firmware in Docker, once, 1.1 GB
 npm run evidence            # makes every number in docs/EVAL.md again, a few minutes

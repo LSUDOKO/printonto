@@ -23,6 +23,8 @@ export type Move = [x: number, y: number, z: number, e: number, speed: number, t
 export type Result = {
   name: string; finished: boolean; error: string; console: string; moves: Move[]; touches: [number, number, number, string][];
   crashes: { what: string; x: number; y: number; z: number; overlap: number }[]; leastHeadRoom: number | null; pose: Pose;
+  /** Index of the first move after VIRTUAL_MARK, if the file has one. */
+  mark: number | null;
 };
 
 export function job(name: string, gcode: string, object: ObjectSpec, t: FirmwareTruth) {

@@ -71,6 +71,8 @@ class VirtualU1:
         self.gcode = self.printer.lookup_object("gcode")
         self.gcode.register_command("HOMING_PRECISE_COREXY_ADVANCED", self.cmd_xy_homed)
         self.gcode.register_command("VIRTUAL_REPORT", self.cmd_report)
+        self.mark = None                       # index of the first move after VIRTUAL_MARK
+        self.gcode.register_command("VIRTUAL_MARK", self.cmd_mark)
         self.gcode.register_command("TIMELAPSE_STOP", lambda gcmd: None)   # part of the camera, called by CANCEL_PRINT
         self.gcode.register_output_handler(self.said)
 
@@ -200,6 +202,9 @@ class VirtualU1:
         self.shift[0], self.shift[1] = (self.random.gauss(0., self.noise["home"]) for _ in range(2))
         self.homed_xy = True
 
+    def cmd_mark(self, gcmd):
+        self.mark = len(self.moves)
+
     def cmd_report(self, gcmd):
         self.toolhead.wait_moves()
         self.write_report()
@@ -208,7 +213,7 @@ class VirtualU1:
         if self.stopped:
             return
         with open(os.environ["VIRTUAL_U1_REPORT"], "w") as f:
-            json.dump(dict(console="\n".join(self.console), moves=self.moves, touches=self.touches, crashes=self.crashes,
+            json.dump(dict(console="\n".join(self.console), moves=self.moves, touches=self.touches, crashes=self.crashes, mark=self.mark,
                            leastHeadRoom=round(self.lowest_gap, 3) if self.lowest_gap < 1e9 else None,
                            pose=dict(x=self.thing.x, y=self.thing.y, deg=math.degrees(self.thing.a))), f)
 

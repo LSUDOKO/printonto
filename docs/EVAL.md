@@ -74,8 +74,12 @@ A round object has no angle, so its design is compared after turning it to match
 | turned 10 degrees | print | stopped by the firmware: No trigger on probe after full movement | no |  | 0 |
 | turned -10 degrees | print | stopped by the firmware: No trigger on probe after full movement | no |  | 0 |
 | turned 45 degrees | print | stopped by the firmware: No trigger on probe after full movement | no |  | 0 |
+| turned 90 degrees | print | finished | yes | 61.916, 0.142 | 0 |
 | lifted 0.5 mm by something under it | print | finished | yes | 0.022, 0.017 | 0 |
 | lifted 5 mm by something under it | print | finished | yes | 0.022, 0.017 | 0 |
+| lifted 0.1 mm at one edge by a wedge | print | finished | yes | 0.022, 0.045 | 0 |
+| lifted 0.3 mm at one edge by a wedge | print | stopped by the firmware: No trigger on probe after full movement | no |  | 0 |
+| lifted 0.5 mm at one edge by a wedge | print | stopped by the firmware: No trigger on probe after full movement | no |  | 0 |
 | swapped for one 1 mm lower | print | stopped by the firmware: No trigger on probe after full movement | no |  | 0 |
 | taken off the bed before the print | print | stopped by the firmware: No trigger on probe after full movement | no |  | 0 |
 | never put on the bed | touch | stopped by the firmware: No trigger on probe after full movement | no |  | 0 |
@@ -86,7 +90,7 @@ A round object has no angle, so its design is compared after turning it to match
 | sliding 0.05 mm at every touch | touch | stopped by the firmware: Probe samples exceed samples_tolerance | no |  | 0 |
 | bed left high, nozzle 1 mm above it | touch | accepted | no |  | 0 |
 
-The object here is the 98 mm tile. The check before printing allows each touched side to be 0.2 mm further away, so on a smaller object a larger angle can pass. The edge still ends up less than about 0.35 mm from its place.
+The object here is the 98 mm tile. The check before printing allows each touched side to be 0.2 mm further away, so on a smaller object a larger angle can pass. The edge still ends up less than about 0.35 mm from its place. A square tile turned by exactly 90° looks the same to every touch, so that is not caught.
 
 ## What the printer does after a stop
 

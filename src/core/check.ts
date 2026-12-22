@@ -43,10 +43,23 @@ export function check(text: string, object: ObjectSpec, place: Placement, file?:
 
   // Machine state. `z` is measured from the plate, or from the top of the object once a touch file has set Z0 there.
   let absolute = true, relativeE = false, z: number | undefined, xy: Point | undefined, homedXY = false, head = -1;
-  let onTop = false, meshCleared = false, nozzle = 0, extruded = 0, ended = false, touchedAt: number | undefined, retracted = 0, sides = 0, tops = 0;
+  let onTop = false, meshCleared = false, nozzle = 0, extruded = 0, ended = false, touchedAt: number | undefined, retracted = 0, sides = 0, hottest = 0;
+  const tops: Point[] = [];
   const target = [0, 0, 0, 0];
   let cool = false, zeroed = false;
   const highEnough = () => (spot ? (z === undefined ? homedXY : z >= 10) : z === undefined ? homedXY : onTop ? z >= CHOICE.travelClearance - 1e-6 : z >= (print ? peak : object.height + CHOICE.heightTolerance) + CHOICE.travelClearance - 0.51);
+
+  /** An object that slid or turned towards this spot has left its opposite edge. Was the top touched just inside that edge? */
+  const lookedAcross = (from: Point, axis: number, dir: number) => {
+    const deg = object.shape.kind === 'circle' ? 0 : pose.deg;
+    const local = (p: Point) => toObject({ ...pose, deg }, p);
+    const way = toObject({ x: 0, y: 0, deg }, axis === 0 ? { x: dir, y: 0 } : { x: 0, y: dir });
+    const k = Math.abs(way.x) > Math.abs(way.y) ? 'x' : 'y', other = k === 'x' ? 'y' : 'x';
+    return tops.some((t) => {
+      const inside = -edgeDistance(object.shape, toObject(pose, t));
+      return Math.abs(local(t)[other] - local(from)[other]) < 1 && local(t)[k] * way[k] > 0 && inside > 1 && inside < CHOICE.guardInset + 0.6;
+    });
+  };
 
   for (const raw of text.split('\n')) {
     line++;
@@ -59,6 +72,7 @@ export function check(text: string, object: ObjectSpec, place: Placement, file?:
     if (ended) bad('end', 'There are commands after the end of the job.');
     const name = raw.split(' ')[0]!, rest = raw.slice(name.length);
     if (!ALLOWED[name]?.test(rest)) { bad('command', `This command is not on the allowed list: ${raw.slice(0, 80)}`); continue; }
+    if (touchedAt !== undefined && !zeroed && name !== 'G92') bad('zero', 'The height must be set right after the first touch of the object.');
     const word = (k: string) => { const m = new RegExp(` ${k}=?(${NUMBER})`).exec(rest); return m ? Number(m[1]) : undefined; };
 
     if (name === 'G90') absolute = true;
@@ -87,14 +101,14 @@ export function check(text: string, object: ObjectSpec, place: Placement, file?:
       if (!homedXY) bad('home', 'A head is picked up before X and Y are homed.');
       if (!highEnough()) bad('change height', 'Heads are changed while the nozzle is still low over the object.');
       if (head >= 0 && head !== Number(name[1])) facts.headChanges++;
-      head = Number(name[1]); nozzle = target[head]!; xy = undefined; retracted = 0;
+      head = Number(name[1]); nozzle = hottest = target[head]!; xy = undefined; retracted = 0;
     } else if (name === 'M104' || name === 'M109') {
       const s = word('S')!, t = word('T') ?? head;
       cool = false;
       facts.highestTemperature = Math.max(facts.highestTemperature, s);
       if (s > 260 || s > U1.maxNozzle) bad('temperature', `${s} degrees is above the 260 degree limit.`);
       if (t < 0) bad('temperature', 'A temperature is set before any head is chosen.'); else target[t] = s;
-      if (name === 'M109') nozzle = s;
+      if (name === 'M109') nozzle = hottest = s; else if (t === head) hottest = Math.max(hottest, s);   // it may heat up while the file goes on
     } else if (name === 'M140') { if (word('S')! > 70) bad('temperature', 'The bed is hotter than 70 degrees.');
     } else if (/DISCARD|IDLE|PARK|PREEXTRUDE/.test(name)) {
       if (!homedXY) bad('home', 'A stock macro moves the head before homing.');
@@ -113,20 +127,20 @@ export function check(text: string, object: ObjectSpec, place: Placement, file?:
       const axis = word('SAMPLES_AXIS')!, far = axis === 2 ? word('SAMPLE_DIST_Z') : word('SAMPLE_DIST');
       if (z === undefined || !xy) { bad('home', 'A touch happens at an unknown position.'); continue; }
       if (!meshCleared) bad('mesh', 'A stored bed mesh is still active, so heights would be bent.');
-      if (nozzle > (object.heatproof ? 130 : 50) || nozzle === 0) bad('touch temperature', `The nozzle is at ${nozzle} degrees while it touches the object.`);
+      if (hottest > (object.heatproof ? 130 : 50) || nozzle === 0) bad('touch temperature', `The nozzle can be at ${hottest} degrees while it touches the object.`);
       if (word('PROBE_SPEED') !== U1.touchSpeed || word('PROBE_FAST_SPEED') !== U1.touchSpeed) bad('touch speed', `Touches must run at ${U1.touchSpeed} mm/s.`);
       if (far === undefined || !(far > 0)) { bad('touch limit', 'A touch has no travel limit, so a miss would drive on.'); continue; }
       if (axis === 2) {
         const overPlate = outside(xy) > U1.bodyRadius;
         const lowest = z - far;
         if (onTop ? lowest < -CHOICE.maxRelief - 1e-6 : overPlate ? lowest < -3 : lowest < 0.99) bad('touch limit', `A missed touch would end at Z${lowest.toFixed(1)}.`);
-        if (print && !overPlate && lowest < top(xy) - CHOICE.gate - 0.01) bad('touch limit', `A touch of the top may go ${(top(xy) - lowest).toFixed(2)} mm too deep.`);
-        if (!overPlate) tops++;
+        if (print && !overPlate && lowest < top(xy) - (zeroed ? CHOICE.guardGate : CHOICE.gate) - 0.01) bad('touch limit', `A touch of the top may go ${(top(xy) - lowest).toFixed(2)} mm too deep.`);
+        if (!overPlate) tops.push(xy);
         if (!overPlate) touchedAt = onTop ? 0 : object.height;
         z = onTop ? 0 : overPlate ? 0 : print ? top(xy) : object.height;   // the answer is unknown here, so later rules use the expected height
       } else {
         sides++;
-        if (print && (tops < 5 || !zeroed)) bad('gate', 'The nozzle goes down beside the object before the top was checked in five places.');
+        if (print && !lookedAcross(xy, axis, Math.sign(word('SAMPLE_DIR') ?? 0))) bad('gate', 'The nozzle goes down beside the object before the top was touched straight across from there.');
         const down = onTop ? -z : top(xy) - z;
         if (down > CHOICE.sideDepth + 0.6) bad('side depth', `A side is touched ${down.toFixed(1)} mm below the top. The head has room for ${U1.bodyHeight}.`);
         if (down < 0.3) bad('side depth', 'A side touch passes over the top of the object.');

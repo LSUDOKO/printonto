@@ -82,8 +82,8 @@ export function locateFile(object: ObjectSpec, place: Placement): string {
   const out = [
     '; PrintOnto step 1: find the object. This file only touches. It never pushes filament.',
     `; job ${job}`,
+    say('begin'),   // before homing, so that a failed homing belongs to this run and not to the one before
     ...homing(object, place),
-    say('begin'),
     'GET_POSITION',
     say('plate'),
     `PROBE SAMPLES_AXIS=2 SAMPLE_DIST_Z=12 ${TOUCH}`,
@@ -107,9 +107,15 @@ export function locateFile(object: ObjectSpec, place: Placement): string {
     }
     out.push(`G1 Z${over} F1200`);
   });
-  out.push(say('end'), `G1 Z${40} F1200`, 'PARK_EXTRUDER', 'TURN_OFF_HEATERS', 'M107', 'M84', '');
+  out.push('G1 Z40 F1200', 'PARK_EXTRUDER', 'TURN_OFF_HEATERS', 'M107', 'M84', say('end'), '');
   return out.join('\n');
 }
+
+/**
+ * Errors start with exactly two marks, "!! ", perhaps with the time in front. Ordinary U1 messages can also end in marks,
+ * like "// park extruder !!!", which it prints at every head change.
+ */
+const isError = (line: string) => /^(?:(?!\/\/|echo:).)*?(?<!\S)!!(?!!)/.test(line);
 
 /** Reads the printer's console text. Fluidd can show the newest line first, so both orders work. */
 export function readConsole(object: ObjectSpec, place: Placement, text: string): Answers {
@@ -128,8 +134,10 @@ export function readConsole(object: ObjectSpec, place: Placement, text: string):
   // Several runs may be in the text. Only the newest one counts, even if it failed, because the object may have moved since.
   const start = marks('begin').at(-1)!, end = marks('end').find((i) => i > start) ?? -1;
   const run = lines.slice(start, end < 0 ? undefined : end);
-  const error = run.find((l) => /(^|\s)!!/.test(l))   // Fluidd may put the time in front;
+  const error = run.find(isError);
   if (error) throw new Refusal('stopped', `The printer reported an error: ${error.trim().slice(0, 200)}`);
+  if (end >= 0 && lines.slice(end).some(isError))
+    throw new Refusal('stopped', 'The printer reported an error after the object was measured, so it may have moved. Run the touch file again.');
   if (end < 0) throw new Refusal('stopped', 'The first file did not finish. Look for a line that starts with !! in the console to see why.');
 
   let id = '', head: number[] | undefined;
@@ -200,7 +208,7 @@ export function gate(object: ObjectSpec, place: Placement, pose: Pose, offsets: 
     `PROBE SAMPLES_AXIS=2 SAMPLE_DIST_Z=${n(high - top(at) + CHOICE.gate)} ${TOUCH}`,
     `G92 Z${n(top(at) - U1.touchPress)}`, `G1 Z${n(lift)} F1200`,
     ...faces.flatMap(({ guard }) => [
-      `G1 ${xy(guard)} F12000`, `PROBE SAMPLES_AXIS=2 SAMPLE_DIST_Z=${n(lift - top(guard) + CHOICE.gate)} ${single(TOUCH)}`, `G1 Z${n(lift)} F1200`,
+      `G1 ${xy(guard)} F12000`, `PROBE SAMPLES_AXIS=2 SAMPLE_DIST_Z=${n(lift - top(guard) + CHOICE.guardGate)} ${single(TOUCH)}`, `G1 Z${n(lift)} F1200`,
     ]),
     ...faces.flatMap((f) => {
       const edge = toBed(frame, { x: f.nx * f.half - f.ny * f.along, y: f.ny * f.half + f.nx * f.along });

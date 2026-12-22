@@ -75,8 +75,9 @@ async function mishaps() {
     ...[0.2, 0.5, 1, 3, -0.5, -1].map((d) => ({ what: `turned ${d} degrees`, gcode: print.gcode, t: moved(0, 0, d) })),
     ...[5, 8, 20].map((d) => ({ what: `moved ${d} mm to the right`, gcode: print.gcode, t: moved(d, 0, 0) })),
     ...[8].map((d) => ({ what: `moved ${d} mm to the front`, gcode: print.gcode, t: moved(0, -d, 0) })),
-    ...[10, -10, 45].map((d) => ({ what: `turned ${d} degrees`, gcode: print.gcode, t: moved(0, 0, d) })),
+    ...[10, -10, 45, 90].map((d) => ({ what: `turned ${d} degrees`, gcode: print.gcode, t: moved(0, 0, d) })),
     ...[0.5, 5].map((d) => ({ what: `lifted ${d} mm by something under it`, gcode: print.gcode, t: { ...t, truth: { ...t.truth, heightError: t.truth.heightError + d } } })),
+    ...[0.1, 0.3, 0.5].map((d) => ({ what: `lifted ${d} mm at one edge by a wedge`, gcode: print.gcode, t: { ...t, truth: { ...t.truth, heightError: t.truth.heightError + d / 2, top: { ...t.truth.top, tiltX: t.truth.top.tiltX + d / 2 } } } })),
     { what: 'swapped for one 1 mm lower', gcode: print.gcode, t: { ...t, truth: { ...t.truth, heightError: t.truth.heightError - 1 } } },
     { what: 'taken off the bed before the print', gcode: print.gcode, t: moved(0, 0, 0), gone: true },
     { what: 'never put on the bed', gcode: touch, t: moved(0, 0, 0), gone: true },
@@ -156,10 +157,10 @@ async function stops() {
         const m = /^PROBE SAMPLES_AXIS=([01]) SAMPLE_DIR=(-?1) SAMPLE_DIST=(\S+)/.exec(l);
         if (!m) return [];
         const k = m[1] === '0' ? 'x' : 'y', dir = Number(m[2]);
-        const before = { what: `${name}, ${file} file, beside the object`, gcode: [...lines.slice(0, i), 'CANCEL_PRINT'], pose: w.truth.pose };
+        const before = { what: `${name}, ${file} file, beside the object`, gcode: [...lines.slice(0, i), 'VIRTUAL_MARK', 'CANCEL_PRINT'], pose: w.truth.pose };
         if (file === 'touch') return [before];
         // The object moved away by 1 mm, so the touch ends at its limit without contact.
-        const miss = { what: `${name}, ${file} file, after a miss`, gcode: [...lines.slice(0, i), 'G91', `G1 ${k.toUpperCase()}${dir * Number(m[3])} F120`, 'G90', 'CANCEL_PRINT'], pose: { ...w.truth.pose, [k]: w.truth.pose[k] + dir } };
+        const miss = { what: `${name}, ${file} file, after a miss`, gcode: [...lines.slice(0, i), 'G91', `G1 ${k.toUpperCase()}${dir * Number(m[3])} F120`, 'G90', 'VIRTUAL_MARK', 'CANCEL_PRINT'], pose: { ...w.truth.pose, [k]: w.truth.pose[k] + dir } };
         return [before, miss];
       }).map((c) => ({ ...c, object, w }));
     });
@@ -167,11 +168,12 @@ async function stops() {
   // Moving the object would also move it for the touches before the stop, which is fine: they still find it within their limits.
   const results = await runFirmware(cases.map((c) => job(c.what, c.gcode.join('\n'), c.object, { ...c.w, truth: { ...c.w.truth, pose: c.pose } })));
   const by = new Map<string, { stops: number; crashes: number; straightUp: number; reached: number }>();
-  results.forEach((r, i) => {
-    const up = r.moves.findIndex((m, k) => k > 5 && m[2] > 190 && r.moves[k - 1]![2] < 90);
-    const straight = up > 0 && Math.hypot(r.moves[up]![0] - r.moves[up - 1]![0], r.moves[up]![1] - r.moves[up - 1]![1]) < 1e-3;
-    const row = by.get(cases[i]!.what) ?? { stops: 0, crashes: 0, straightUp: 0, reached: 0 };
-    by.set(cases[i]!.what, { stops: row.stops + 1, crashes: row.crashes + r.crashes.length, straightUp: row.straightUp + Number(straight), reached: row.reached + Number(r.finished) });
+  results.forEach((r, n) => {
+    // Every move from the stop until the nozzle is 10 mm above the object has to keep its place.
+    const k = r.mark ?? NaN, from = r.moves[k - 1], up = r.moves.findIndex((m, i) => i >= k && m[2] > cases[n]!.object.height + 10);
+    const straight = !!from && up >= 0 && r.moves.slice(k, up + 1).every((m) => Math.hypot(m[0] - from[0], m[1] - from[1]) < 1e-3 && m[2] >= from[2] - 1e-3);
+    const row = by.get(cases[n]!.what) ?? { stops: 0, crashes: 0, straightUp: 0, reached: 0 };
+    by.set(cases[n]!.what, { stops: row.stops + 1, crashes: row.crashes + r.crashes.length, straightUp: row.straightUp + Number(straight), reached: row.reached + Number(r.finished) });
   });
   return [...by].map(([what, r]) => ({ what, ...r }));
 }
@@ -213,7 +215,7 @@ A round object has no angle, so its design is compared after turning it to match
 
 ${table(['The object was', 'File', 'What happened', 'Plastic on the object', 'Worst place and height error (mm)', 'Crashes'], wrong.map((w) => [w.what === 'moved 0 mm to the right' ? 'left alone' : w.what, w.file, w.outcome, w.plasticOnObject ? 'yes' : 'no', w.worstMm === undefined ? '' : `${w.worstMm}, ${w.heightWorstMm}`, w.crashes]))}
 
-The object here is the 98 mm tile. The check before printing allows each touched side to be 0.2 mm further away, so on a smaller object a larger angle can pass. The edge still ends up less than about 0.35 mm from its place.
+The object here is the 98 mm tile. The check before printing allows each touched side to be 0.2 mm further away, so on a smaller object a larger angle can pass. The edge still ends up less than about 0.35 mm from its place. A square tile turned by exactly 90° looks the same to every touch, so that is not caught.
 
 ## What the printer does after a stop
 

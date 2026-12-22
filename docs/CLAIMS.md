@@ -24,6 +24,7 @@ All of these are **assumed**. The reasons are next to the values in [`src/core/m
 | --- | --- |
 | Depth of a side touch below the top | 1 mm |
 | Extra travel in the check before printing | 0.2 mm |
+| How much lower a touch of the top may go in that check | 0.1 mm |
 | How far inside an edge that check touches the top, and how far out it goes down | 2.5 mm, 6 mm |
 | Error allowed in the typed height, and in the typed size | 1.5 mm, 1 mm |
 | Largest height difference over the top, steepest slope | 1 mm, 5° |
@@ -54,10 +55,10 @@ The first line matters most. With three times that spread, 0.03 mm, the app refu
 | --- | --- | --- |
 | 24 of 24 jobs finished without a crash, worst place error 0.081 mm | simulated, Snapmaker's firmware | [firmware-jobs.json](evidence/firmware-jobs.json) |
 | 2.3 mm average error without touching | simulated, objects put down within 3 mm and 3° | [firmware-jobs.json](evidence/firmware-jobs.json) |
-| The 98 mm tile, moved 0.3 mm or more or turned 0.5° or more, stops the print before any plastic and without a crash | simulated, Snapmaker's firmware, 20 cases | [mishaps.json](evidence/mishaps.json) |
-| A tile lifted by 0.5 or 5 mm is still printed at the right height | simulated, Snapmaker's firmware | [mishaps.json](evidence/mishaps.json) |
+| The 98 mm tile, moved 0.3 to 20 mm or turned 0.5° to 45°, stops the print before any plastic and without a crash | simulated, Snapmaker's firmware, 20 cases | [mishaps.json](evidence/mishaps.json) |
+| A tile lifted evenly by 0.5 or 5 mm is still printed at the right height | simulated, Snapmaker's firmware | [mishaps.json](evidence/mishaps.json) |
 | After a stop, the U1's own cancel routine goes straight up | simulated, Snapmaker's macro | [stops.json](evidence/stops.json) |
 | Worst error over 9,000 placements 0.054 mm | simulated, without the firmware | [accuracy.json](evidence/accuracy.json) |
-| 55 broken files are all caught | test | [files.test.ts](../test/files.test.ts) |
+| 58 broken files are all caught | test | [files.test.ts](../test/files.test.ts) |
 | The website contacts no other server | test | [site-check.ts](../scripts/site-check.ts) |
 | It works on a real U1 | **not tested** | [TESTERS.md](TESTERS.md) |

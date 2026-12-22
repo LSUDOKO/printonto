@@ -183,6 +183,15 @@
   "crashes": 0
  },
  {
+  "what": "turned 90 degrees",
+  "file": "print",
+  "outcome": "finished",
+  "plasticOnObject": true,
+  "crashes": 0,
+  "worstMm": 61.916,
+  "heightWorstMm": 0.142
+ },
+ {
   "what": "lifted 0.5 mm by something under it",
   "file": "print",
   "outcome": "finished",
@@ -199,6 +208,29 @@
   "crashes": 0,
   "worstMm": 0.022,
   "heightWorstMm": 0.017
+ },
+ {
+  "what": "lifted 0.1 mm at one edge by a wedge",
+  "file": "print",
+  "outcome": "finished",
+  "plasticOnObject": true,
+  "crashes": 0,
+  "worstMm": 0.022,
+  "heightWorstMm": 0.045
+ },
+ {
+  "what": "lifted 0.3 mm at one edge by a wedge",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
+ },
+ {
+  "what": "lifted 0.5 mm at one edge by a wedge",
+  "file": "print",
+  "outcome": "stopped by the firmware: No trigger on probe after full movement",
+  "plasticOnObject": false,
+  "crashes": 0
  },
  {
   "what": "swapped for one 1 mm lower",

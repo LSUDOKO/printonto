@@ -74,10 +74,11 @@ describe('refusing bad measurements', () => {
     expect(read(text.split('\n').reverse().join('\n'))).toBe('accepted');
     expect(read(`ok\n// probe at x: 1, y: 2 is z=3\n${text}\n${'12:30:11 // done'}`)).toBe('accepted');
     expect(read(text.split('\n').map((l) => `12:30:11  ${l}`).join('\n'))).toBe('accepted');
+    expect(read(`${text}\npark extruder !!!\n12:30:11 // pick extruder1 !!!\n// wait_moves 1.2s!!!`)).toBe('accepted');
   });
   it('does not fall back to an older run when the newest one failed', () => {
     const good = touched(TILE), half = good.split('\n').slice(0, 30);
-    for (const text of [[good, ...half, '!! stopped'], [good, ...half, '21:04:11 !! stopped'], [good, ...half], [good, half[0]!]].map((l) => l.join('\n'))) {
+    for (const text of [[good, '!! Homing failed'], [good, half[0]!, '!! Homing failed'], [good, ...half, '!! stopped'], [good, ...half, '21:04:11 !! stopped'], [good, ...half], [good, half[0]!]].map((l) => l.join('\n'))) {
       expect(read(text)).toBe('stopped'); expect(read(text.split('\n').reverse().join('\n'))).toBe('stopped');
     }
   });
