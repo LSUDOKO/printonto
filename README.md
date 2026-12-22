@@ -23,7 +23,7 @@ A slicer assumes the bed is empty. A tile, a coaster or a control panel lies whe
 3. **Paste the printer's console text.** PrintOnto works out the position, the angle and the shape of the top.
 4. **Run the print file.** It is made for that exact spot. It first touches the top and all four sides again, and stops if the object has moved.
 
-If the object moved in between, the print file finds out before any plastic is used.
+If the object moved by 0.3 mm or more in between, the print file finds out before any plastic is used.
 
 ![The tile was moved. The red outline shows where the printer expects it, and the job has stopped](docs/images/stopped.webp)
 
@@ -37,7 +37,7 @@ One touch cannot say where an edge is, because nobody knows the exact width of t
 
 | | |
 | --- | --- |
-| Complete jobs through Snapmaker's firmware | 24 of 24 finished, no crashes |
+| Jobs through Snapmaker's firmware, 21 of them with one layer | 24 of 24 finished, no crashes |
 | Worst place error of any printed move | 0.081 mm |
 | Average error of the same prints without touching first | 2.3 mm |
 | A 98 mm tile moved by 0.3 to 20 mm, or turned by 0.5° to 45°, before printing | the firmware stopped before any plastic, all 20 times |

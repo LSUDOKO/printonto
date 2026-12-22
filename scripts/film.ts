@@ -25,7 +25,7 @@ await p.evaluate((end) => {
   const mat = document.querySelector('.mat')!;
   for (const id of ['cap', 'end']) { const d = document.createElement('div'); d.id = id; mat.append(d); }
   document.querySelector('#end')!.innerHTML = end;
-}, `${jobs.length} of ${jobs.length} complete jobs finished in Snapmaker's own U1 firmware.<br>${jobs.reduce((s, j) => s + j.crashes, 0)} crashes. Worst error ${Math.max(...jobs.map((j) => j.worstMm)).toFixed(2)} mm.<small>github.com/LSUDOKO/printonto</small>`);
+}, `${jobs.length} of ${jobs.length} test jobs finished in Snapmaker's own U1 firmware.<br>${jobs.reduce((s, j) => s + j.crashes, 0)} crashes. Worst error ${Math.max(...jobs.map((j) => j.worstMm)).toFixed(2)} mm.<small>github.com/LSUDOKO/printonto</small>`);
 const wait = (ms: number) => p.waitForTimeout(ms);
 const caption = async (t: string) => { await p.evaluate((x) => { const c = document.querySelector<HTMLElement>('#cap')!; c.style.opacity = '0'; setTimeout(() => { c.textContent = x; c.style.opacity = '1'; }, 280); }, t); };
 const press = (id: string) => p.evaluate((x) => document.querySelector<HTMLElement>(x)!.click(), id);
@@ -47,7 +47,7 @@ await press('#find'); await says('Found it'); await caption('Now it knows the po
 await caption('Then it prints four colours lined up with the tile.'); await press('#lay'); await says('Done'); await wait(2600);
 await caption('Four colours, lined up with something you already own.'); await wait(900); await p.screenshot({ path: join(out, 'cover.png') });
 await caption('And if the tile moves before the print starts?'); await wait(1200);
-await p.mouse.move(960, 600); await p.mouse.down(); await p.mouse.move(1002, 588, { steps: 24 }); await p.mouse.up(); await p.mouse.move(5, 5); await wait(1700);
+await p.mouse.move(960, 600); await p.mouse.down(); await p.mouse.move(1002, 600, { steps: 24 }); await p.mouse.up(); await p.mouse.move(5, 5); await wait(1700);
 await press('#lay'); await says('Stopped before'); await caption('One touch meets nothing. The job stops before any plastic comes out.'); await wait(4600);
 await p.evaluate(() => { document.querySelector<HTMLElement>('#end')!.style.opacity = '1'; document.querySelector<HTMLElement>('#cap')!.style.opacity = '0'; }); await wait(5500);
 await cdp.send('Page.stopScreencast');
