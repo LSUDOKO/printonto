@@ -227,7 +227,7 @@ async function stopped(object: ObjectSpec, by: Point) {
   const path: [Point, number][] = far ? [[at(0), top + 9], [at(0), top], [at(0), top + 9], [at(half - CHOICE.guardInset), top + 9], [at(half - CHOICE.guardInset), top - CHOICE.gate]]
     : [[at(0), top + 9], [at(0), top], [at(0), top + 9], [at(half + CHOICE.gateStart), top + 9], [at(half + CHOICE.gateStart), top - 1], [at(half + 0.7), top - 1]];
   for (const [p, z] of path) { scene.moveHead(p, z); await wait(420); if (mine !== run) return; }
-  buttons();
+  buttons(); $('find').classList.add('main'); $('lay').classList.remove('main');
   say(`Stopped before any plastic. The object moved ${Math.hypot(dx, dy).toFixed(1)} mm after it was found, so a touch met nothing. Find it again.`, true);
 }
 

@@ -28,7 +28,7 @@ function matTexture(): THREE.Texture {
     g.beginPath(); g.moveTo(i * k, 0); g.lineTo(i * k, c.height); g.moveTo(0, c.height - i * k); g.lineTo(c.width, c.height - i * k); g.stroke();
   }
   g.fillStyle = PALE; g.font = `600 ${7 * k}px "Archivo Variable", sans-serif`;
-  for (let i = 50; i < 270; i += 50) { g.fillText(String(i), i * k + 8, c.height - 10); g.fillText(String(i), 10, c.height - i * k - 8); }
+  for (let i = 50; i < 250; i += 50) { g.fillText(String(i), i * k + 8, c.height - 10); g.fillText(String(i), 10, c.height - i * k - 8); }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
