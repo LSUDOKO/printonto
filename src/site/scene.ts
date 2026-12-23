@@ -3,7 +3,6 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { toBed, type ObjectSpec, type Placement, type Point, type Pose } from '../core/object.ts';
 import type { Laid } from '../core/print.ts';
 import type { Touch } from '../core/touches.ts';
-import { studioEnvironment } from './environment.ts';
 import { bedTexture, outline, stoneTexture, toolHead } from './materials.ts';
 
 const RED = '#FF5A3C';
@@ -12,36 +11,34 @@ export type Scene = ReturnType<typeof createScene>;
 
 export function createScene(canvas: HTMLCanvasElement, detail = false) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.setPixelRatio(detail ? 1 : Math.min(devicePixelRatio, 1.25));
+  renderer.toneMapping = THREE.NoToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#000000');
-  scene.fog = new THREE.Fog('#000000', 430, 770);
-  let env: THREE.CompressedCubeTexture | undefined, environmentReady = false;
-  scene.environmentIntensity = 1.2;
+  scene.fog = new THREE.Fog('#000000', 540, 900);
   const camera = new THREE.PerspectiveCamera(32, 1, 1, 2000);
   camera.up.set(0, 0, 1);
   const orbit = new OrbitControls(camera, canvas);
   Object.assign(orbit, { maxPolarAngle: 1.4, minPolarAngle: 0.2, minDistance: 120, maxDistance: 900, enablePan: false, enableDamping: true, enableZoom: false });
-  scene.add(new THREE.HemisphereLight('#ffffff', '#22252c', 1.1));
-  const sun = new THREE.DirectionalLight('#ffffff', 2.0);
+  // No reflection map: compiling its shaders takes half a minute without a graphics card. A lamp behind the
+  // object, seen as a soft highlight, makes the glaze instead.
+  scene.add(new THREE.HemisphereLight('#ffffff', '#8d939f', 1.15));
+  const sun = new THREE.DirectionalLight('#ffffff', 1.5);
   sun.position.set(40, 60, 290); sun.target.position.set(150, 145, 0); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0001;
+  sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0001; sun.shadow.radius = 4;
   Object.assign(sun.shadow.camera, { left: -190, right: 190, top: 190, bottom: -190, near: 10, far: 650 });
   scene.add(sun, sun.target);
-  const rim = new THREE.DirectionalLight('#e8edf6', 0.8);
-  rim.position.set(280, 240, 110); scene.add(rim);
+  const lamp = new THREE.PointLight('#f4f7ff', 0.5, 0, 0);
+  lamp.position.set(215, 400, 190); scene.add(lamp);
 
   const bedMap = bedTexture(() => draw()), stone = stoneTexture();
-  const steel = new THREE.TextureLoader().load('/brand/bed.webp', () => draw());
-  steel.wrapS = steel.wrapT = THREE.RepeatWrapping; steel.repeat.set(3, 3);
   const bed = new THREE.Mesh(new THREE.ExtrudeGeometry(outline({ kind: 'rectangle', width: 270, depth: 270, corner: 6 }, -0.5), {
     depth: 1.5, bevelSize: 0.5, bevelThickness: 0.5, bevelSegments: 3, curveSegments: 8,
-  }), [new THREE.MeshStandardMaterial({ color: '#868a92', map: bedMap, roughness: 0.86, roughnessMap: steel, bumpMap: steel, bumpScale: 0.025, metalness: 0.18 }),
-    new THREE.MeshStandardMaterial({ color: '#15171b', metalness: 0.6, roughness: 0.36 })]);
+  }), [new THREE.MeshStandardMaterial({ color: '#ffffff', map: bedMap, roughness: 0.5 }),
+    new THREE.MeshStandardMaterial({ color: '#8b929d', roughness: 0.4 })]);
   // Extrude UVs are in millimetres. The sheet is centred at the origin before placement.
   const uv = bed.geometry.getAttribute('uv');
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + 135) / 270, (uv.getY(i) + 135) / 270);
@@ -68,7 +65,9 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
     const s = object.shape, w = s.kind === 'circle' ? s.diameter : s.width, d = s.kind === 'circle' ? s.diameter : s.depth;
     const a = local(-w / 2, -d / 2 - 9), b = local(w / 2, -d / 2 - 9);
     const aa = local(-w / 2, -d / 2), bb = local(w / 2, -d / 2);
-    const mid = local(-w / 2 - 8, 0), end = { x: mid.x - 35, y: mid.y - 25 };
+    const mid = local(-w / 2 - 8, 0);
+    const tool = head.visible ? project(head.position, head.position.z + 32) : undefined;
+    const end = { x: Math.max(160, Math.min(mid.x - 35, tool ? tool.x - 65 : Infinity)), y: mid.y - 25 };
     const distance = Math.hypot(found.x - place.x, found.y - place.y).toFixed(2);
     const size = s.kind === 'circle' ? `Ø ${w.toFixed(1)} mm` : `${w.toFixed(1)} × ${d.toFixed(1)} mm`;
     const mobile = canvas.clientWidth <= 760;
@@ -82,7 +81,7 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
   }
   const render = () => {
     frame = 0;
-    if (disposed || !environmentReady) return;
+    if (disposed) return;
     let moving = orbit.update();
     if (headMotion) {
       const t = Math.min(1, (performance.now() - headMotion.start) / 36);
@@ -99,10 +98,7 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
   };
   const draw = () => { if (!frame && !disposed) frame = requestAnimationFrame(render); };
   orbit.addEventListener('change', draw);
-  const ready = studioEnvironment().then(texture => {
-    if (disposed) { texture.dispose(); return; }
-    env = texture; scene.environment = texture;
-  }).catch(() => { /* The direct light rig remains usable if the local texture cannot load. */ }).finally(() => { environmentReady = true; draw(); });
+  const ready = Promise.resolve();
   const clear = (g: THREE.Group) => {
     g.traverse(o => { if (o instanceof THREE.Mesh || o instanceof THREE.Line) {
       o.geometry.dispose(); for (const m of [o.material].flat()) m.dispose();
@@ -112,17 +108,18 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
   let centre: Point = { x: 160, y: 150 };
   function aim() {
     const w = canvas.clientWidth, h = canvas.clientHeight, wide = w > 760;
-    const distance = detail ? 215 : wide ? 365 : 390;
+    const distance = detail ? 215 : wide ? 355 : 390;
     orbit.target.set(centre.x, centre.y, 1);
     camera.position.set(centre.x + 20, centre.y - distance * 0.78, distance * 0.72);
     const x = detail ? w / 2 : wide ? (w - 412) / 2 + 54 : w / 2;
-    const y = detail ? h * 0.5 : wide ? h * 0.54 : h * 0.64;
+    const y = detail ? h * 0.5 : wide ? h * 0.56 : h * 0.64;
     camera.setViewOffset(w, h, w / 2 - x, h / 2 - y, w, h);
     orbit.update(); draw();
   }
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
+    renderer.setPixelRatio(detail ? 1 : Math.min(devicePixelRatio, 1.25, 1440 / w));
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); aim();
   }
   const observer = new ResizeObserver(resize); observer.observe(canvas);
@@ -155,7 +152,13 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(index, 1));
-    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.08, side: THREE.DoubleSide }));
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0, side: THREE.DoubleSide });
+    // A little colour-matched fill keeps the narrow rib flanks from going muddy.
+    material.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * 0.12;');
+    };
+    const mesh = new THREE.Mesh(g, material);
     mesh.receiveShadow = false; mesh.frustumCulled = false;
     return { mesh, ends };
   }
@@ -167,7 +170,7 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
       disposed = true; cancelAnimationFrame(frame); observer.disconnect(); orbit.dispose(); overlay.remove();
       for (const g of [spot, thing, marks, solved, plastic, head]) clear(g);
       bed.geometry.dispose(); for (const m of bed.material) m.dispose(); bedMap.dispose();
-      steel.dispose(); stone.dispose(); env?.dispose(); renderer.dispose();
+      stone.dispose(); renderer.dispose();
     },
     setObject(o: ObjectSpec, intended: Placement) {
       object = o; place = intended; clear(thing); clear(spot);
@@ -180,11 +183,11 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
       const width = o.shape.kind === 'circle' ? o.shape.diameter : o.shape.width;
       const depth = o.shape.kind === 'circle' ? o.shape.diameter : o.shape.depth;
       g.scale(width / bounds.x, depth / bounds.y, 1);
+      const objectUV = g.getAttribute('uv');
+      for (let i = 0; i < objectUV.count; i++) objectUV.setXY(i, (objectUV.getX(i) + width / 2) / width, (objectUV.getY(i) + depth / 2) / depth);
       const coaster = o.shape.kind === 'circle';
-      const top = new THREE.MeshPhysicalMaterial({ color: coaster ? '#c9c4b8' : o.heatproof ? '#e1dfd6' : '#30353b', map: coaster ? stone : null,
-        bumpMap: coaster ? stone : null, bumpScale: 0.035, roughness: coaster ? 0.68 : o.heatproof ? 0.24 : 0.38,
-        metalness: o.heatproof ? 0 : 0.65, clearcoat: coaster ? 0.08 : o.heatproof ? 0.55 : 0.2, clearcoatRoughness: 0.2 });
-      const side = new THREE.MeshStandardMaterial({ color: o.heatproof ? '#bdbbb4' : '#24282e', roughness: 0.48, metalness: o.heatproof ? 0 : 0.65 });
+      const top = new THREE.MeshStandardMaterial({ color: coaster ? '#eeebe2' : o.heatproof ? '#f4f4f0' : '#3d5068', map: coaster ? stone : null, roughness: coaster ? 0.8 : 0.34 });
+      const side = new THREE.MeshStandardMaterial({ color: o.heatproof ? '#e6e6e0' : '#63778c', roughness: 0.45 });
       thingMesh = new THREE.Mesh(g, [top, side]); thingMesh.position.z = b;
       thingMesh.castShadow = thingMesh.receiveShadow = true; thing.add(thingMesh);
       const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(outline(o.shape, 0.8).getPoints(48)), new THREE.LineDashedMaterial({ color: '#b1b5be', dashSize: 3, gapSize: 2 }));
@@ -211,7 +214,7 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
         const target = new THREE.Vector3(p.x, p.y, z);
         if (head.visible && !still.matches) headMotion = { from: head.position.clone(), to: target, start: performance.now() };
         else { head.position.copy(target); headMotion = undefined; }
-        band.color.set(colour);
+        band.color.set(colour); band.emissive.set(colour);
       } else headMotion = undefined;
       head.visible = !!p; draw();
     },

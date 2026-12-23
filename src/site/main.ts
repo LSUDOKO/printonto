@@ -154,7 +154,7 @@ function showFound(object: ObjectSpec, place: Placement, m: Measured) {
     ['Off the mark by', `${Math.hypot(pose.x - place.x, pose.y - place.y).toFixed(2)} mm`], ['Typical fit of the touches', `${fitError.toFixed(3)} mm`],
   ];
   if (virtual()) rows.push(['True error of the result', `${Math.hypot(pose.x - truth.pose.x, pose.y - truth.pose.y).toFixed(3)} mm${round ? '' : ` and ${Math.abs(pose.deg - truth.pose.deg).toFixed(3)}°`}`]);
-  $('found').replaceChildren(...rows.flatMap(([k, v]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = k!; d.textContent = v!; return [t, d]; }));
+  $('found').replaceChildren(...rows.flatMap(([k, v]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = k!; d.textContent = v!; const row = document.createElement('div'); row.append(t, d); return [row]; }));
   $('found').hidden = false;
   scene.setFound(pose); register(undefined); buttons();
 }
@@ -210,6 +210,7 @@ async function makePrint() {
   box.replaceChildren(...lines.map((t) => { const e = document.createElement('p'); e.textContent = t; return e; }),
     Object.assign(document.createElement('ol'), { className: 'heads' }));
   box.lastElementChild!.replaceChildren(...p.colours.flatMap((c, i) => { if (!c) return []; const li = document.createElement('li'); li.style.setProperty('--c', c); li.textContent = `Head ${i + 1}`; return [li]; }));
+  focusStep(3);
 }
 
 const shades = (p: Print) => p.colours.map((c) => c ?? '#000000');
@@ -411,6 +412,24 @@ $('view').addEventListener('keydown', (e) => {
   }));
 }
 
+// Keep every outcome, arranged in two short semantic tables on wider screens.
+const outcomeTable = $('mishaps').closest('table')!;
+const outcomeColumns = document.createElement('div');
+outcomeColumns.className = 'mishap-columns';
+outcomeTable.before(outcomeColumns);
+const continued = outcomeTable.cloneNode(true) as HTMLTableElement;
+continued.querySelector('tbody')!.removeAttribute('id');
+const allRows = [...outcomeTable.querySelectorAll('tbody tr')];
+continued.querySelector('tbody')!.replaceChildren(...allRows.slice(Math.ceil(allRows.length / 2)));
+continued.querySelector('caption')!.textContent = 'More outcomes from the same simulation';
+continued.querySelector('caption')!.className = 'sr-only';
+const outcomeCaption = document.createElement('p');
+outcomeCaption.className = 'outcome-caption';
+outcomeCaption.textContent = outcomeTable.querySelector('caption')!.textContent;
+outcomeColumns.before(outcomeCaption);
+outcomeTable.querySelector('caption')!.className = 'sr-only';
+outcomeColumns.append(outcomeTable, continued);
+
 const first = EXAMPLES.Tile;
 for (const [k, v] of Object.entries({ x: 160, y: 150, within: 5, withinDeg: 5, width: 98, depth: 98, corner: 3, diameter: 100, size: first.size, turn: 0, colourCount: 4, layers: DEFAULTS.layers, temperature: DEFAULTS.temperature, bed: DEFAULTS.bed, edge: DEFAULTS.edge })) field(k).valueAsNumber = v;
 field('text').value = 'Hello'; field('skipBackground').checked = true;
@@ -433,9 +452,9 @@ function focusStep(i: number) {
     b.setAttribute('aria-current', n === i ? 'step' : 'false');
   });
   sections.forEach((s, n) => s.classList.toggle('active', n === i));
-  const panel = $('bench'), section = sections[i]!;
+  const panel = $('bench'), section = sections[i === 3 ? 2 : i]!;
   panel.scrollTo({ top: panel.scrollTop + section.getBoundingClientRect().top - panel.getBoundingClientRect().top - (panel.querySelector('.panel-chrome')!.clientHeight + 12),
-    behavior: still.matches ? 'instant' : 'smooth' });
+    behavior: 'instant' });
 }
 document.querySelectorAll<HTMLElement>('[data-step]').forEach(b => b.onclick = () => focusStep(Number(b.dataset.step)));
 document.querySelectorAll<HTMLElement>('[data-fold]').forEach(b => b.onclick = () => {
@@ -454,9 +473,9 @@ for (const el of document.querySelectorAll<HTMLElement>('button, .button, .glass
 // Two real renders of the same scene, captured once without changing the visible job.
 async function comparison() {
   const canvas = document.createElement('canvas');
-  canvas.style.cssText = 'width:600px;height:420px';
+  canvas.style.cssText = 'width:360px;height:252px';
   const host = document.createElement('div');
-  host.style.cssText = 'position:absolute;left:-10000px;width:600px;height:420px';
+  host.style.cssText = 'position:absolute;left:-10000px;width:360px;height:252px';
   host.append(canvas); document.body.append(host);
   const preview = createScene(canvas, true), object = EXAMPLES.Tile.object;
   const place: Placement = { x: 160, y: 150, deg: 0, within: 5, withinDeg: 5 };
@@ -500,3 +519,8 @@ document.querySelector('.nav')!.addEventListener('keydown', e => {
   menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Open navigation');
   document.querySelector('.nav')!.classList.remove('is-open'); menu.focus();
 });
+
+const brandObserver = new IntersectionObserver(([entry]) => {
+  document.querySelector('.nav')!.classList.toggle('show-word', !entry!.isIntersecting);
+}, { rootMargin: '-80px 0px 0px 0px' });
+brandObserver.observe(document.querySelector('.title .mark')!);

@@ -1091,3 +1091,92 @@ footer>div {
     background-color: #202226;
   }
 }
+/* Final scene polish and compact controls. */
+.nav-word {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width .25s, opacity .25s;
+}
+.nav.show-word .nav-word {
+  max-width: 120px;
+  opacity: 1;
+}
+.brand { gap: 0; }
+.nav.show-word .brand { gap: 8px; }
+.title>p { max-width: 460px; line-height: 1.4; }
+.title .honest {
+  display: inline-block;
+  color: #e7e9ed;
+  border: 1px solid #70757d;
+  border-radius: 20px;
+  padding: 4px 10px;
+  background: #0d0f12a6;
+  margin-top: 10px;
+}
+.deck {
+  width: max-content;
+  max-width: calc(92% - 400px);
+  padding: 13px 18px;
+  border-radius: 24px;
+}
+.deck-actions { display: flex; align-items: center; gap: 24px; }
+#status { margin-bottom: 9px; max-width: 100%; }
+.go { flex: none; }
+.go button { padding-inline: 16px; }
+.blind { margin: 0 0 0 auto; max-width: 240px; line-height: 1.35; }
+.step-body { padding-top: 2px; }
+.bench p { margin: 4px 0 12px; }
+#found {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+  margin: 14px 0 4px;
+}
+#found>div:last-child { grid-column: 1 / -1; }
+#found dt { font-size: 11px; margin-bottom: 3px; }
+#found dd { text-align: left; margin: 0; color: #f0f1f3; }
+.notes section { scroll-margin-top: 110px; }
+.how-picture { width: 100%; height: 145px; margin-bottom: 20px; color: #c6cbd2; }
+@media (min-width: 761px) and (max-width: 1250px) {
+  .deck-actions { gap: 12px; }
+  .go button { padding-inline: 12px; }
+  .blind { max-width: 155px; font-size: 11px; }
+}
+@media (max-width: 760px) {
+  .deck { width: auto; max-width: none; padding: 14px; }
+  .deck-actions { flex-wrap: wrap; gap: 7px; }
+  .go { width: 100%; }
+  .blind { max-width: none; width: 100%; margin: 0; }
+  .title>p { max-width: 340px; }
+  .how-picture { height: 115px; }
+}
+
+.mishap-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: start;
+}
+.mishap-columns table { margin: 0; table-layout: fixed; }
+.mishap-columns td, .mishap-columns th { padding: 12px 10px 12px 0; }
+.outcome-caption { font-size: 13px; color: #bfc4cc; margin-top: 32px; }
+@media (max-width: 760px) {
+  .mishap-columns { grid-template-columns: 1fr; gap: 0; }
+  .mishap-columns table { font-size: 12px; }
+}
+.bench legend { margin-bottom: 0; }
+.bench .step-body { padding-top: 0; }
+.bench p { line-height: 1.5; margin-top: 0; }
+.bench fieldset { margin-bottom: 10px; padding-bottom: 10px; }
+.bench .panel-chrome { margin-bottom: 8px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
