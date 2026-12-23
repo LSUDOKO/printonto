@@ -1,4 +1,4 @@
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/outfit';
 import './style.css';
 import accuracy from '../../docs/evidence/accuracy.json';
 import jobsRun from '../../docs/evidence/firmware-jobs.json';
@@ -32,7 +32,7 @@ const EXAMPLES = {
 } satisfies Record<string, { object: ObjectSpec; design: string; size: number }>;
 const DESIGNS = ['Rosette', 'Compass', 'Dials', 'Text', 'Picture'];
 const PALETTES: Record<string, Palette> = {
-  Rosette: ['#1f3a93', '#f0482e', '#ffbe2e', '#2fa37c'], Compass: ['#1f3a93', '#2fa37c', '#ffbe2e', '#f0482e'], Dials: ['#f3f6f5', '#ffbe2e', '#f0482e', '#5fc7a2'],
+  Rosette: ['#5B8CFF', '#FF5A3C', '#FFC23D', '#35C48B'], Compass: ['#5B8CFF', '#35C48B', '#FFC23D', '#FF5A3C'], Dials: ['#f3f6f5', '#FFC23D', '#FF5A3C', '#35C48B'],
 };
 
 let chosen = 'Rosette', picture: HTMLImageElement | undefined, opened: Design | undefined;
@@ -75,7 +75,7 @@ function readDesign(object: ObjectSpec): Design {
   } else if (chosen === 'Text') {
     const words = field('text').value.trim();
     if (!words) throw new Refusal('text', 'Type the text to print.');
-    const font = '800 200px "Archivo Variable"', probe = document.createElement('canvas').getContext('2d')!;
+    const font = '800 200px "Outfit Variable"', probe = document.createElement('canvas').getContext('2d')!;
     probe.font = font;
     const wide = probe.measureText(words).width;
     d = traceImage(words, drawn((g, w, h) => {
@@ -120,6 +120,7 @@ function forget() {
   buttons();
 }
 function buttons(busy = false) {
+  document.querySelectorAll('[data-step]').forEach((b, i) => b.classList.toggle('active', i === (found ? 3 : 0))); 
   $<HTMLButtonElement>('find').disabled = busy || !virtual(); $<HTMLButtonElement>('lay').disabled = busy || !found; $<HTMLButtonElement>('crooked').disabled = busy;
   $('find').classList.toggle('main', !found); $('lay').classList.toggle('main', !!found);
 }
@@ -184,6 +185,7 @@ async function find() {
   scene.moveHead(undefined);
   if (!m) { buttons(); return; }
   showFound(object, place, m);
+  focusStep(3);
   say('Found it. The red line is where the solver says it is.');
   await makePrint();
 }
@@ -296,7 +298,8 @@ $('save-spot').onclick = () => attempt(() => {
 $('read').onclick = () => attempt(() => {
   forget();   // first, so that a failed run never leaves an older print file on offer
   const object = readObject(), place = readPlace(), m = measure(object, place, field('console').value);
-  showFound(object, place, m); scene.setPose(m.found.pose);
+  showFound(object, place, m);
+  focusStep(3); scene.setPose(m.found.pose);
   say('Found it. The object is shown where your printer touched it.');
   void makePrint();
 });
@@ -399,6 +402,7 @@ $('view').addEventListener('keydown', (e) => {
 {
   const worst = Math.max(...jobsRun.map((j) => j.worstMm)), blindMean = jobsRun.reduce((s, j) => s + j.withoutTouch.meanMm, 0) / jobsRun.length;
   const moves = jobsRun.reduce((s, j) => s + j.printingMoves, 0), crashes = jobsRun.reduce((s, j) => s + j.crashes, 0);
+  $('figures').innerHTML = `<div><strong>${jobsRun.length}</strong><span>Jobs in virtual firmware</span></div><div><strong>${worst.toFixed(2)}<small> mm</small></strong><span>Worst printed move error</span></div><div><strong>${blindMean.toFixed(1)}<small> mm</small></strong><span>Average without finding it</span></div>`;
   $('evidence').textContent = `${jobsRun.length} jobs ran through Snapmaker's U1 firmware against objects in random spots. The worst of ${moves.toLocaleString('en')} printed moves landed ${worst.toFixed(2)} mm from where it belonged. Without finding the object first, the average was ${blindMean.toFixed(1)} mm. ${crashes === 0 ? 'The nozzle and the head body hit nothing.' : `There were ${crashes} crashes.`} A further ${accuracy.accuracy.reduce((s, a) => s + a.runs, 0).toLocaleString('en')} placements were solved without the firmware, with a worst error of ${Math.max(...accuracy.accuracy.map((a) => a.worstMm)).toFixed(2)} mm. All of this is simulation.`;
   const plain = (o: string) => (o === 'finished' ? 'Printed as normal' : o === 'accepted' ? 'Found as normal' : o.startsWith('refused') ? 'The app refused to make a print file' : 'The printer stopped');
   $('mishaps').replaceChildren(...mishaps.filter((m) => /^(moved (0|0\.2|1|8) mm to the right|turned (0\.5|10) degrees|lifted|swapped|taken|never|6 mm|domed|sliding)/.test(m.what)).map((m) => {
@@ -412,4 +416,29 @@ for (const [k, v] of Object.entries({ x: 160, y: 150, within: 5, withinDeg: 5, w
 field('text').value = 'Hello'; field('skipBackground').checked = true;
 truth = { ...USUAL, pose: readPlace() };
 fillObject(first.object); choose(first.design);
-void document.fonts.load('600 40px "Archivo Variable"').finally(crooked);
+void document.fonts.load('600 40px "Outfit Variable"').finally(crooked);
+
+function focusStep(i: number) {
+  const panel = $('bench'), section = form.querySelectorAll('fieldset')[i]!;
+  panel.scrollTo({ top: section.offsetTop - form.offsetTop, behavior: still.matches ? 'instant' : 'smooth' });
+  document.querySelectorAll<HTMLElement>('[data-step]').forEach((b, n) => b.classList.toggle('active', n === i));
+}
+document.querySelectorAll<HTMLElement>('[data-step]').forEach(b => b.onclick = () => focusStep(Number(b.dataset.step)));
+for (const el of document.querySelectorAll<HTMLElement>('button, .button, .glass')) el.addEventListener('pointermove', e => {
+  const r = el.getBoundingClientRect(); el.style.setProperty('--gx', `${(e.clientX-r.left)/r.width*100}%`); el.style.setProperty('--gy', `${(e.clientY-r.top)/r.height*100}%`);
+});
+// Two real renders of the same scene, captured once without changing the visible job.
+async function comparison() {
+  const c = document.createElement('canvas'); c.style.cssText = 'width:600px;height:360px';
+  const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-10000px;width:600px;height:360px'; host.append(c); document.body.append(host);
+  const preview = createScene(c), o = EXAMPLES.Tile.object, place = readPlace();
+  preview.setObject(o, place); preview.setPose({ x:163,y:147,deg:4 });
+  const m = measure(o, place, virtualConsole(o, place, {...USUAL, pose:place, noise:{side:0,top:0}}, seeded(1)));
+  const p = makePrintFile(o, place, m, rosette(44, PALETTES.Rosette!), DEFAULTS);
+  for (const [id, offset] of [['before-render',true],['after-render',false]] as const) {
+    preview.setPrint(p.laid.map(l => ({...l,line:l.line.map(q => offset ? toObject({x:163,y:147,deg:4},toBed(place,q)) : q)})),shades(p),DEFAULTS.lineWidth,()=>8.7);
+    await next(); $<HTMLImageElement>(id).src = preview.snapshot();
+  }
+  preview.dispose(); host.remove();
+}
+void document.fonts.ready.then(comparison);

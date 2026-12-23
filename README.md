@@ -1,20 +1,37 @@
-# PrintOnto
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+    <img src="docs/brand/logo-light.svg" alt="PrintOnto" width="440">
+  </picture>
+</p>
 
-Put something you already own on the bed of a Snapmaker U1. The nozzle touches it to find exactly where it lies, then prints a four-colour design lined up with it.
+<p align="center"><b>Print on things you already own.</b><br>
+The Snapmaker U1 touches an object to find exactly where it lies, then prints four colours lined up with it.</p>
 
-![A tile lying crooked on the bed with a four-colour rosette printed in its middle](docs/images/printed.webp)
+<p align="center">
+  <a href="https://github.com/LSUDOKO/printonto/actions/workflows/check.yml"><img alt="Tests" src="https://github.com/LSUDOKO/printonto/actions/workflows/check.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/LSUDOKO/printonto/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/LSUDOKO/printonto?style=flat-square&color=ff5a3c"></a>
+  <a href="https://github.com/LSUDOKO/printonto/pkgs/container/printonto"><img alt="Container on ghcr.io" src="https://img.shields.io/badge/ghcr.io-printonto-5b8cff?style=flat-square&logo=docker&logoColor=white"></a>
+  <a href="LICENSE"><img alt="Licence GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-35c48b?style=flat-square"></a>
+  <img alt="Snapmaker U1" src="https://img.shields.io/badge/printer-Snapmaker%20U1-222?style=flat-square">
+  <img alt="Status: simulation only" src="https://img.shields.io/badge/status-simulation%20only-ffc23d?style=flat-square">
+</p>
 
-*Simulation. This is the website's own preview.*
+<img src="docs/images/find-and-print.gif" alt="A tile lies crooked on the virtual bed. The nozzle touches its top and sides, the found outline appears with its measurements, and a four-colour rosette is printed in line with the tile" width="100%">
 
-> **Not printed on a real U1 yet.** I do not own one. Every file runs through Snapmaker's own U1 firmware with a virtual object on the bed, and that is where all numbers here come from. If you have a U1, the [test plan](docs/TESTERS.md) starts with checks that cannot damage anything.
+> [!IMPORTANT]
+> **Simulation. Not printed on a real U1 yet.** I do not own one. Every file runs through Snapmaker's own U1 firmware with a virtual object on the bed, and all numbers here come from there. If you have a U1, the [test plan](docs/TESTERS.md) starts with checks that cannot damage anything.
 
 ## The problem
 
 A slicer assumes the bed is empty. A tile, a coaster or a control panel lies wherever your hand put it, a few millimetres off and a little turned. Print on it anyway and the design misses.
 
-| Without finding the object | With PrintOnto |
-| --- | --- |
-| ![The rosette is off centre and turned against the tile](docs/images/blind.webp) | ![The rosette is centred on the tile](docs/images/printed.webp) |
+<table>
+<tr>
+<td width="50%"><img src="docs/images/blind.webp" alt="The rosette is off centre and turned against the tile"><br><b>Without finding the object.</b> The design lands where the tile should have been.</td>
+<td width="50%"><img src="docs/images/printed.webp" alt="The rosette is centred on the tile"><br><b>With PrintOnto.</b> The design lands on the tile, turned the same way.</td>
+</tr>
+</table>
 
 ## How it works
 
@@ -23,19 +40,21 @@ A slicer assumes the bed is empty. A tile, a coaster or a control panel lies whe
 3. **Paste the printer's console text.** PrintOnto works out the position, the angle and the shape of the top.
 4. **Run the print file.** It is made for that exact spot. It first touches the top and all four sides again, and stops if the object has moved.
 
-If the object moved by 0.3 mm or more in between, the print file finds out before any plastic is used.
-
-![The tile was moved. The red outline shows where the printer expects it, and the job has stopped](docs/images/stopped.webp)
-
 Nothing is installed on the printer. The whole app runs in your browser and sends nothing anywhere.
 
-![Diagram: two opposite touches move outwards by the same amount, so the middle stays put](docs/images/opposite-sides.svg)
+<img src="docs/images/opposite-sides.svg" alt="Diagram: two opposite touches move outwards by the same amount, so the middle stays put" width="100%">
 
 One touch cannot say where an edge is, because nobody knows the exact width of the nozzle or the exact size of the object. Two touches on opposite sides can, because both errors cancel in the middle. [How it works](docs/HOW-IT-WORKS.md) has the maths and the limits.
 
+### It stops when something moved
+
+<img src="docs/images/stopped.gif" alt="The tile is pushed aside after it was found. The print file touches the place where the tile should be, meets nothing, and stops" width="100%">
+
+If the object moved by 0.3 mm or more after it was found, the print file finds out before any plastic is used.
+
 ## What the simulation shows
 
-| | |
+| Test | Result |
 | --- | --- |
 | Jobs through Snapmaker's firmware, 21 of them with one layer | 24 of 24 finished, no crashes |
 | Worst place error of any printed move | 0.081 mm |
@@ -47,7 +66,13 @@ These numbers rest on [assumptions](docs/CLAIMS.md#what-the-simulation-assumes),
 
 ## Try it
 
-You need Node 22.12 or newer.
+With Docker:
+
+```sh
+docker run --rm -p 8080:8080 ghcr.io/lsudoko/printonto
+```
+
+Then open http://localhost:8080. Or from the source, with Node 22.12 or newer:
 
 ```sh
 git clone https://github.com/LSUDOKO/printonto && cd printonto
@@ -55,9 +80,16 @@ npm install
 npm run dev
 ```
 
-Drag the tile, press **Find it**, then **Print on it**. To use your own U1, choose **My U1** in step 3 and follow the [guide](docs/GUIDE.md).
+Drag the tile, press **Find it**, then **Print on it**. To use your own U1, choose **My U1** and follow the [guide](docs/GUIDE.md).
 
-The same thing from the command line:
+<table>
+<tr>
+<td width="68%"><img src="docs/images/dials.webp" alt="Dials printed around the three holes of a control panel"><br><b>Around holes that are already there.</b> Dials on a control panel, lined up with its three holes.</td>
+<td width="32%"><img src="docs/images/phone.webp" alt="The app on a phone"><br><b>On a phone.</b> The same app next to the printer.</td>
+</tr>
+</table>
+
+### From the command line
 
 ```sh
 npm run cli -- find job.json
@@ -68,10 +100,10 @@ npm run cli -- print job.json console.txt
 ## Check it yourself
 
 ```sh
-npm test                    # solver, files, 58 broken files, command line
+npm test                             # solver, files, 58 broken files, command line
 npm run build && npm run test:site   # the website in a real browser (needs Chrome)
-npm run firmware:build      # Snapmaker's firmware in Docker, once, 1.1 GB
-npm run evidence            # makes every number in docs/EVAL.md again, a few minutes
+npm run firmware:build               # Snapmaker's firmware in Docker, once, 1.1 GB
+npm run evidence                     # makes every number in docs/EVAL.md again, a few minutes
 ```
 
 ## What is new and what is not
@@ -83,8 +115,19 @@ Touching a bed, bending G-code to a measured height and finding a part's corner 
 - lets the print file itself refuse to start when the object has moved
 - tests the files in the printer's real firmware against an object that can be hit, pushed and missed
 
-## Use the parts
+## What is in the repository
 
-The code in [`src/core`](src/core) has no user interface in it and works in Node and in the browser. [`firmware-check`](firmware-check) runs any U1 G-code through Snapmaker's firmware and reports moves, touches and crashes. Both are useful without the rest.
+| Folder | What is in it |
+| --- | --- |
+| [`src/core`](src/core) | Solver, file makers and safety check. No user interface, runs in Node and in the browser |
+| [`src/site`](src/site) | The website and its 3D view |
+| [`firmware-check`](firmware-check) | Runs any U1 G-code through Snapmaker's firmware and reports moves, touches and crashes |
+| [`docs`](docs) | [Guide](docs/GUIDE.md), [how it works](docs/HOW-IT-WORKS.md), [results](docs/EVAL.md), [sources](docs/CLAIMS.md), [test plan](docs/TESTERS.md) |
 
-Licence: [GPL-3.0](LICENSE), like Klipper and Snapmaker's firmware.
+`src/core` and `firmware-check` are useful without the rest.
+
+## Help
+
+Do you own a U1? One evening with the [test plan](docs/TESTERS.md) would answer questions no simulation can. [Contributing](CONTRIBUTING.md) explains the rest, and the [changelog](CHANGELOG.md) lists what changed.
+
+Licence: [GPL-3.0](LICENSE), like Klipper and Snapmaker's firmware. PrintOnto is an independent project and is not made by Snapmaker.

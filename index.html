@@ -5,21 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PrintOnto: print on things you already own</title>
 <meta name="description" content="Put a tile, coaster or panel on your Snapmaker U1. The printer touches it to find where it is, then prints a four-colour design lined up with it.">
-<meta name="theme-color" content="#1d5a48">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 </head>
 <body>
 <a class="skip" href="#bench">Skip to the settings</a>
+<header class="nav glass"><a class="brand" href="#try"><img src="/brand/mark.svg" width="28" height="28" alt="">printonto</a><nav aria-label="Main"><a href="#try">Try it</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#questions">Open questions</a></nav><a class="button" href="https://github.com/LSUDOKO/printonto">GitHub ↗</a></header>
 <main>
-  <div class="stage">
+  <div class="stage" id="try">
     <section class="mat" aria-label="Virtual printer bed">
       <canvas id="view" aria-label="3D view of the bed. Drag the object to move it. Drag anywhere else to look around." tabindex="0"></canvas>
       <header class="title">
-        <h1 class="mark" aria-label="PrintOnto"><span aria-hidden="true">PrintOnto</span><span aria-hidden="true">PrintOnto</span><span aria-hidden="true">PrintOnto</span></h1>
-        <p>Put something you own on the bed of a Snapmaker U1. The nozzle touches it to find it, then prints four colours lined up with it.</p>
+        <h1 class="mark" aria-label="PrintOnto"><img src="/brand/mark.svg" alt="" width="64" height="64"><span>printonto</span></h1>
+        <p>Four colours. On something you already own.</p>
+        <p class="honest">Simulation. Not printed on a real U1 yet.</p>
       </header>
       <div class="deck">
-        <p class="honest">Simulation. Not printed on a real U1 yet.</p>
         <p id="status" role="status" aria-live="polite"></p>
         <div class="go">
           <button id="crooked" type="button">Put it down crooked</button>
@@ -31,7 +32,7 @@
     </section>
 
     <section class="bench" id="bench" aria-label="Job settings">
-      <form id="job" autocomplete="off">
+      <div class="panel-heading"><span>Set up your print</span><span class="panel-unit">mm / °</span></div><div class="step-nav" aria-label="Job steps"><button type="button" data-step="0">1 Object</button><button type="button" data-step="1">2 Design</button><button type="button" data-step="2">3 Find</button><button type="button" data-step="3">4 Print</button></div><form id="job" autocomplete="off">
         <fieldset>
           <legend>1. Object</legend>
           <div class="pick" id="examples"></div>
@@ -118,14 +119,16 @@
   </div>
 
   <article class="notes">
-    <section>
-      <h2>How it finds things</h2>
+    <section id="how" class="sequence"><h2>From crooked<br>to lined up.</h2><ol class="how-steps"><li><span>1</span><h3>Place it</h3><p>A tile, a coaster, a panel. Put it on the bed and tell us its size.</p></li><li><span>2</span><h3>Make it yours</h3><p>Choose a design and four filaments. Leave a little room at the edge.</p></li><li><span>3</span><h3>Find the edges</h3><p>The nozzle touches opposite sides and measures the top.</p></li><li><span>4</span><h3>Print on it</h3><p>Check it has stayed put. Then lay the design on its measured surface.</p></li></ol></section>
+    <section class="comparison"><div><h2>A small shift.<br>A visible difference.</h2><p>The same virtual object and design. One print uses the intended position. The other uses the measured position.</p></div><div class="compare-pair"><figure><img id="before-render" alt="Simulation of a design printed at the intended position"><figcaption>Without finding it</figcaption></figure><figure><img id="after-render" alt="Simulation of a design aligned to the measured object"><figcaption>After finding it</figcaption></figure></div></section>
+    <section class="principle">
+      <h2>Why two sides<br>find the middle.</h2>
+      <svg class="measure-diagram" viewBox="0 0 640 270" role="img" aria-label="Equal touch errors on opposite sides cancel when finding the middle"><defs><marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="currentColor"/></marker></defs><g fill="none" stroke="#64676b"><path d="M100 65V230M540 65V230M320 20V250" stroke-dasharray="3 5"/><path d="M100 220H540" marker-start="url(#arrow)" marker-end="url(#arrow)"/></g><rect x="180" y="65" width="280" height="125" rx="9" fill="#181a1d" stroke="#c6c9cd" transform="rotate(-5 320 128)"/><g stroke="#ff5a3c" fill="none"><path d="M100 120H175M465 120H540" marker-end="url(#arrow)"/><circle cx="175" cy="120" r="5"/><circle cx="465" cy="120" r="5"/></g><g fill="#b9bdc4" font-size="17" font-family="Outfit Variable, sans-serif"><text x="80" y="45">Touch</text><text x="510" y="45">Touch</text><text x="334" y="36">Middle</text><text x="230" y="252">Equal errors cancel out</text></g></svg>
       <p>A nozzle has a width and a ruler has an error, so one touch cannot tell you where an edge is. PrintOnto touches opposite sides. Both errors push the two sides apart by the same amount, so the middle and the angle stay right even when neither error is known.</p>
       <p>The top is measured too, and every printed line follows it. A tilted or slightly domed top is fine.</p>
       <p>Before the print starts, the U1 touches the top in five places and then all four sides, each time with just enough travel to reach them. If the object was moved, one touch finds nothing and the printer stops before any plastic comes out.</p>
     </section>
-    <section>
-      <h2>What the tests show</h2>
+    <section id="results"><h2>What the tests show.</h2><div id="figures" class="figures"></div>
       <p id="evidence"></p>
       <table>
         <caption>What happens when something goes wrong, in Snapmaker's own firmware with a virtual object</caption>
@@ -133,8 +136,7 @@
         <tbody id="mishaps"></tbody>
       </table>
     </section>
-    <section>
-      <h2>What nobody has tested yet</h2>
+    <section id="questions"><img class="filament-art" src="/brand/filament.webp" alt="" loading="lazy"><h2>What nobody<br>has tested yet.</h2>
       <p>No part of this has run on a real U1. These are the open questions, and the repository has a test plan that answers them one by one, starting with checks that cannot damage anything.</p>
       <ul>
         <li>Does the nozzle sensor feel wood, tile and plastic as well as it feels Snapmaker's metal plate?</li>
@@ -144,7 +146,7 @@
       <p><a href="https://github.com/LSUDOKO/printonto">Read the code, the test plan and the source of every number</a></p>
     </section>
   </article>
-</main>
+</main><footer><a class="brand" href="#try">printonto</a><p>Print on things you already own.</p><div><a href="https://github.com/LSUDOKO/printonto">GitHub</a><a href="https://github.com/LSUDOKO/printonto/blob/main/docs/guide.md">Guide</a><a href="https://github.com/LSUDOKO/printonto/blob/main/LICENSE">GPL-3.0</a></div></footer>
 <script type="module" src="/src/site/main.ts"></script>
 </body>
 </html>

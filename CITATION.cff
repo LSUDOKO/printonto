@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use PrintOnto, please cite it as below."
+title: "PrintOnto: print four-colour designs lined up with objects you already own"
+abstract: >-
+  PrintOnto finds a loose object on the bed of a Snapmaker U1 by touching it with the nozzle, works out its position,
+  angle and top surface, and makes a four-colour print file lined up with it. Tested in Snapmaker's own firmware with
+  a virtual object. Not printed on hardware yet.
+type: software
+authors:
+  - alias: LSUDOKO
+version: 0.1.0
+date-released: "2026-12-24"
+license: GPL-3.0-only
+repository-code: "https://github.com/LSUDOKO/printonto"
+keywords: [3d-printing, snapmaker-u1, multi-material, probing, registration, g-code, klipper]
