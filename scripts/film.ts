@@ -1,6 +1,6 @@
 /**
  * Records the demo film, the GIFs and the pictures from the real website, frame by frame.
- * Run: npm run build && npx tsx scripts/film.ts film|gifs|pictures out-folder   (needs Chrome and ffmpeg)
+ * Run: npm run build && npx tsx scripts/film.ts film|cover|gifs|pictures out-folder   (needs Chrome and ffmpeg)
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -91,22 +91,39 @@ if (what === 'gifs') {
   ]);
 }
 
+const jobs = JSON.parse(readFileSync('docs/evidence/firmware-jobs.json', 'utf8')) as { worstMm: number; crashes: number }[];
+/** The film shows only the bed: no panel and no buttons, a caption instead. The wider canvas moves the object to the right of it. */
+async function dress(p: Page) {
+  await p.addStyleTag({ content: `
+    .stage { grid-template-columns: 1fr !important; } .bench, .nav, .deck, .title p:not(.honest) { display: none !important; }
+    .mat canvas { width: 2560px !important; } .dimensions { overflow: visible; } .dimensions text { font-size: 17px !important; }
+    .title { left: 80px !important; top: 64px !important; max-width: none !important; } .honest { font-size: 24px !important; }
+    #cap { position: absolute; z-index: 6; left: 80px; top: 330px; width: 520px; font: 500 46px/1.16 "Outfit Variable"; letter-spacing: -.02em; color: #f3f5f4; text-wrap: balance; transition: opacity .3s; }
+    #cap, #end { pointer-events: none; }
+    #end { position: absolute; z-index: 5; inset: 0; background: #000 url(./brand/filament.webp) right top / 62% no-repeat; color: #f3f5f4; opacity: 0; transition: opacity .5s; padding: 400px 80px 0; font: 500 52px/1.25 "Outfit Variable"; letter-spacing: -.02em; }
+    #end small { display: block; margin-top: 34px; font-size: 32px; font-weight: 400; letter-spacing: 0; } .title { z-index: 7; }` });
+  await p.evaluate((end) => {
+    const mat = document.querySelector('.mat')!;
+    for (const id of ['cap', 'end']) { const d = document.createElement('div'); d.id = id; mat.append(d); }
+    document.querySelector('#end')!.innerHTML = end;
+  }, `${jobs.length} of ${jobs.length} test jobs finished<br>in Snapmaker's own U1 firmware.<br>${jobs.reduce((s, j) => s + j.crashes, 0)} crashes. Worst error ${Math.max(...jobs.map((j) => j.worstMm)).toFixed(2)} mm.<small>github.com/LSUDOKO/printonto</small>`);
+  await p.waitForTimeout(800);
+}
+
+if (what === 'cover') {
+  const p = await open(1920, 1080, { reducedMotion: 'reduce' });
+  await dress(p);
+  await press(p, '#find'); await p.waitForSelector('.heads', { state: 'attached' }); await press(p, '#lay'); await says(p, 'Done');
+  await p.evaluate(() => { document.querySelector('#cap')!.textContent = 'Four colours, lined up with something you already own.'; });
+  await p.waitForTimeout(700); await p.screenshot({ path: join(out, 'cover.png') });
+  await p.evaluate(() => { document.querySelector<HTMLElement>('#end')!.style.opacity = '1'; document.querySelector<HTMLElement>('#cap')!.style.opacity = '0'; });
+  await p.waitForTimeout(700); await p.screenshot({ path: join(out, 'end-card.png') });
+}
+
 if (what === 'film') {
-  const jobs = JSON.parse(readFileSync('docs/evidence/firmware-jobs.json', 'utf8')) as { worstMm: number; crashes: number }[];
   const p = await open(1920, 1080);
   await record(p, join(out, 'printonto-demo.mp4'), 30, async (r) => {
-    await p.addStyleTag({ content: `
-      .stage { grid-template-columns: 1fr !important; } .bench, .nav, .deck, .title p:not(.honest) { display: none !important; }
-      .title { left: 80px !important; top: 64px !important; max-width: none !important; } .honest { font-size: 24px !important; }
-      #cap { position: absolute; z-index: 6; left: 80px; top: 330px; width: 520px; font: 500 46px/1.16 "Outfit Variable"; letter-spacing: -.02em; color: #f3f5f4; text-wrap: balance; transition: opacity .3s; }
-      #cap, #end { pointer-events: none; }
-      #end { position: absolute; z-index: 5; inset: 0; background: #000 url(./brand/filament.webp) right top / 62% no-repeat; color: #f3f5f4; opacity: 0; transition: opacity .5s; padding: 400px 80px 0; font: 500 52px/1.25 "Outfit Variable"; letter-spacing: -.02em; }
-      #end small { display: block; margin-top: 34px; font-size: 32px; font-weight: 400; letter-spacing: 0; } .title { z-index: 7; }` });
-    await p.evaluate((end) => {
-      const mat = document.querySelector('.mat')!;
-      for (const id of ['cap', 'end']) { const d = document.createElement('div'); d.id = id; mat.append(d); }
-      document.querySelector('#end')!.innerHTML = end;
-    }, `${jobs.length} of ${jobs.length} test jobs finished<br>in Snapmaker's own U1 firmware.<br>${jobs.reduce((s, j) => s + j.crashes, 0)} crashes. Worst error ${Math.max(...jobs.map((j) => j.worstMm)).toFixed(2)} mm.<small>github.com/LSUDOKO/printonto</small>`);
+    await dress(p);
     await p.waitForTimeout(800);
     const caption = (t: string) => p.evaluate((x) => { const c = document.querySelector<HTMLElement>('#cap')!; c.style.opacity = '0'; setTimeout(() => { c.textContent = x; c.style.opacity = '1'; }, 280); }, t);
 
@@ -115,9 +132,9 @@ if (what === 'film') {
     await press(p, '#blind'); await caption('PrintOnto touches the tile with the nozzle first.'); await r.wait(900);
     await press(p, '#find'); await r.says('Found it'); await caption('Now it knows the position, the angle and the shape of the top.'); await r.wait(4300);
     await caption('Then it prints four colours lined up with the tile.'); await press(p, '#lay'); await r.says('Done'); await r.wait(2600);
-    await caption('Four colours, lined up with something you already own.'); await r.wait(900); await p.screenshot({ path: join(out, 'cover.png') });
+    await caption('Four colours, lined up with something you already own.'); await r.wait(900);
     await caption('And if the tile moves before the print starts?'); await r.wait(1200);
-    await r.drag(1000, 620, 42); await r.wait(1700);
+    await r.drag(1130, 640, 42); await r.wait(1700);
     await press(p, '#lay'); await r.says('Stopped before'); await caption('One touch meets nothing. The job stops before any plastic comes out.'); await r.wait(4600);
     await p.evaluate(() => { document.querySelector<HTMLElement>('#end')!.style.opacity = '1'; document.querySelector<HTMLElement>('#cap')!.style.opacity = '0'; }); await r.wait(5500);
   });

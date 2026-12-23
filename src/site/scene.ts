@@ -119,7 +119,7 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(detail ? 1 : Math.min(devicePixelRatio, 1.25, 1440 / w));
+    renderer.setPixelRatio(detail ? 1 : Math.min(devicePixelRatio, 1.25, 2560 / w));
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); aim();
   }
   const observer = new ResizeObserver(resize); observer.observe(canvas);
