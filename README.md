@@ -13,7 +13,6 @@ The Snapmaker U1 touches an object to find exactly where it lies, then prints fo
   <a href="https://github.com/LSUDOKO/printonto/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/LSUDOKO/printonto?style=flat-square&color=ff5a3c"></a>
   <a href="https://github.com/LSUDOKO/printonto/pkgs/container/printonto"><img alt="Container on ghcr.io" src="https://img.shields.io/badge/ghcr.io-printonto-5b8cff?style=flat-square&logo=docker&logoColor=white"></a>
   <a href="LICENSE"><img alt="Licence GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-35c48b?style=flat-square"></a>
-  <img alt="Snapmaker U1" src="https://img.shields.io/badge/printer-Snapmaker%20U1-222?style=flat-square">
   <img alt="Status: simulation only" src="https://img.shields.io/badge/status-simulation%20only-ffc23d?style=flat-square">
 </p>
 
