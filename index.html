@@ -1,150 +1,632 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PrintOnto: print on things you already own</title>
-<meta name="description" content="Put a tile, coaster or panel on your Snapmaker U1. The printer touches it to find where it is, then prints a four-colour design lined up with it.">
-<meta name="theme-color" content="#1d5a48">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-</head>
-<body>
-<a class="skip" href="#bench">Skip to the settings</a>
-<main>
-  <div class="stage">
-    <section class="mat" aria-label="Virtual printer bed">
-      <canvas id="view" aria-label="3D view of the bed. Drag the object to move it. Drag anywhere else to look around." tabindex="0"></canvas>
-      <header class="title">
-        <h1 class="mark" aria-label="PrintOnto"><span aria-hidden="true">PrintOnto</span><span aria-hidden="true">PrintOnto</span><span aria-hidden="true">PrintOnto</span></h1>
-        <p>Put something you own on the bed of a Snapmaker U1. The nozzle touches it to find it, then prints four colours lined up with it.</p>
-      </header>
-      <div class="deck">
-        <p class="honest">Simulation. Not printed on a real U1 yet.</p>
-        <p id="status" role="status" aria-live="polite"></p>
-        <div class="go">
-          <button id="crooked" type="button">Put it down crooked</button>
-          <button id="find" type="button" class="main">Find it</button>
-          <button id="lay" type="button">Print on it</button>
-        </div>
-        <label class="blind"><input type="checkbox" id="blind"> Show the print without finding the object first</label>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+      PrintOnto: print on things you already own
+    </title>
+    <meta name="description" content="Put a tile, coaster or panel on your Snapmaker U1. The printer touches it to find where it is, then prints a four-colour design lined up with it.">
+    <meta name="theme-color" content="#000000">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <a class="skip" href="#bench">
+      Skip to the settings
+    </a>
+    <header class="nav glass">
+      <a class="brand" href="#try">
+        <img src="./brand/mark.svg" width="28" height="28" alt="">
+        <span class="nav-word">printonto</span>
+      </a>
+      <nav id="nav-links" aria-label="Main">
+        <a href="#try">
+          Try it
+        </a>
+        <a href="#how">
+          How it works
+        </a>
+        <a href="#results">
+          Results
+        </a>
+        <a href="#questions">
+          Open questions
+        </a>
+      </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M3 6h12M3 12h12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+      <a class="button" href="https://github.com/LSUDOKO/printonto">
+        GitHub
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M3 9 9 3M3 3h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+      </a>
+    </header>
+    <main>
+      <div class="stage" id="try">
+        <section class="mat" aria-label="Virtual printer bed">
+          <canvas id="view" aria-label="3D view of the bed. Drag the object to move it. Drag anywhere else to look around." tabindex="0">
+          </canvas>
+          <header class="title">
+            <h1 class="mark" aria-label="PrintOnto">
+              <img src="./brand/mark.svg" alt="" width="64" height="64">
+              <img class="wordmark-art" src="./brand/wordmark.svg" alt="" width="377" height="90">
+            </h1>
+            <p>
+              Put something you own on the bed. The nozzle finds it by touch, then prints four colours lined up with it.
+            </p>
+            <p class="honest">
+              Simulation. Not printed on a real U1 yet.
+            </p>
+          </header>
+          <div class="deck glass">
+            <p id="status" role="status" aria-live="polite">
+            </p>
+            <div class="deck-actions">
+            <div class="go">
+              <button id="crooked" type="button">
+                Put it down crooked
+              </button>
+              <button id="find" type="button" class="main">
+                Find it
+              </button>
+              <button id="lay" type="button">
+                Print on it
+              </button>
+            </div>
+            <label class="blind">
+              <input type="checkbox" role="switch" id="blind">
+              Show the print without finding the object first
+            </label>
+            </div>
+          </div>
+        </section>
+        <section class="bench glass" id="bench" aria-label="Job settings">
+          <div class="panel-chrome">
+            <div class="panel-heading">
+              <span>
+                Set up your print
+              </span>
+
+            </div>
+            <div class="step-nav" aria-label="Job steps">
+              <button type="button" data-step="0">
+                1 Object
+              </button>
+              <button type="button" data-step="1">
+                2 Design
+              </button>
+              <button type="button" data-step="2">
+                3 Find
+              </button>
+              <button type="button" data-step="3">
+                4 Print
+              </button>
+            </div>
+          </div>
+          <form id="job" autocomplete="off">
+            <fieldset class="job-step">
+              <legend>
+                <button type="button" class="step-heading" aria-expanded="true" data-fold="0">
+                  <span>
+                    <span class="step-number">
+                      1
+                    </span>
+                    Object
+                  </span>
+                  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                    <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor"/>
+                  </svg>
+                </button>
+              </legend>
+              <div class="pick" id="examples">
+              </div>
+              <div class="step-body">
+                <div class="row">
+                  <label>
+                    Shape
+                    <select name="shape">
+                      <option value="rectangle">
+                        Rectangle
+                      </option>
+                      <option value="circle">
+                        Circle
+                      </option>
+                    </select>
+                  </label>
+                  <label>
+                    Height
+                    <input name="height" type="number" step="0.1" min="3" max="60">
+                    <span class="unit">
+                      mm
+                    </span>
+                  </label>
+                </div>
+                <div class="row" data-for="rectangle">
+                  <label>
+                    Width
+                    <input name="width" type="number" step="0.1">
+                    <span class="unit">
+                      mm
+                    </span>
+                  </label>
+                  <label>
+                    Depth
+                    <input name="depth" type="number" step="0.1">
+                    <span class="unit">
+                      mm
+                    </span>
+                  </label>
+                  <label>
+                    Corner radius
+                    <input name="corner" type="number" step="0.5" min="0">
+                    <span class="unit">
+                      mm
+                    </span>
+                  </label>
+                </div>
+                <div class="row" data-for="circle">
+                  <label>
+                    Diameter
+                    <input name="diameter" type="number" step="0.1">
+                    <span class="unit">
+                      mm
+                    </span>
+                  </label>
+                </div>
+                <label class="wide">
+                  Holes, one per line: x, y, radius from the middle
+                  <textarea name="holes" rows="2" spellcheck="false" placeholder="-35, 0, 4">
+                  </textarea>
+                </label>
+                <label class="check">
+                  <input name="heatproof" type="checkbox">
+                  Can take a 130 °C nozzle touching it (wood, tile, stone, metal)
+                </label>
+                <details>
+                  <summary>
+                    Where it goes on the bed
+                  </summary>
+                  <div class="row">
+                    <label>
+                      Middle X
+                      <input name="x" type="number" step="1">
+                      <span class="unit">
+                        mm
+                      </span>
+                    </label>
+                    <label>
+                      Middle Y
+                      <input name="y" type="number" step="1">
+                      <span class="unit">
+                        mm
+                      </span>
+                    </label>
+                  </div>
+                  <div class="row">
+                    <label>
+                      I can place it within
+                      <input name="within" type="number" step="0.5" min="0.5" max="5">
+                      <span class="unit">
+                        mm
+                      </span>
+                    </label>
+                    <label>
+                      and
+                      <input name="withinDeg" type="number" step="0.5" min="0" max="5">
+                      <span class="unit">
+                        °
+                      </span>
+                    </label>
+                  </div>
+                </details>
+              </div>
+            </fieldset>
+            <fieldset class="job-step">
+              <legend>
+                <button type="button" class="step-heading" aria-expanded="true" data-fold="1">
+                  <span>
+                    <span class="step-number">
+                      2
+                    </span>
+                    Design
+                  </span>
+                  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                    <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor"/>
+                  </svg>
+                </button>
+              </legend>
+              <div class="pick" id="designs">
+              </div>
+              <div class="step-body">
+                <label class="wide" data-design="text">
+                  Text
+                  <input name="text" type="text" maxlength="24">
+                </label>
+                <label class="wide" data-design="picture">
+                  Picture
+                  <input name="picture" type="file" accept="image/*">
+                </label>
+                <div class="row">
+                  <label>
+                    Size
+                    <input name="size" type="number" step="1" min="5" max="250">
+                    <span class="unit">
+                      mm
+                    </span>
+                  </label>
+                  <label>
+                    Turn
+                    <input name="turn" type="number" step="5" min="-180" max="180">
+                    <span class="unit">
+                      °
+                    </span>
+                  </label>
+                  <label data-design="picture">
+                    Colours
+                    <input name="colourCount" type="number" min="1" max="4">
+                  </label>
+                </div>
+                <label class="check" data-design="picture">
+                  <input name="skipBackground" type="checkbox">
+                  Leave the background empty
+                </label>
+                <div class="row colours" data-design="palette">
+                  <label>
+                    Head 1
+                    <input name="c0" type="color">
+                  </label>
+                  <label>
+                    Head 2
+                    <input name="c1" type="color">
+                  </label>
+                  <label>
+                    Head 3
+                    <input name="c2" type="color">
+                  </label>
+                  <label>
+                    Head 4
+                    <input name="c3" type="color">
+                  </label>
+                </div>
+                <details>
+                  <summary>
+                    Print settings
+                  </summary>
+                  <div class="row">
+                    <label>
+                      Layers
+                      <input name="layers" type="number" min="1" max="5">
+                    </label>
+                    <label>
+                      Nozzle
+                      <input name="temperature" type="number" min="190" max="260">
+                      <span class="unit">
+                        °C
+                      </span>
+                    </label>
+                    <label>
+                      Bed
+                      <input name="bed" type="number" min="0" max="70">
+                      <span class="unit">
+                        °C
+                      </span>
+                    </label>
+                    <label>
+                      Bare edge
+                      <input name="edge" type="number" min="1" max="20" step="0.5">
+                      <span class="unit">
+                        mm
+                      </span>
+                    </label>
+                  </div>
+                </details>
+              </div>
+            </fieldset>
+            <fieldset class="job-step">
+              <legend>
+                <button type="button" class="step-heading" aria-expanded="true" data-fold="2">
+                  <span>
+                    <span class="step-number">
+                      3
+                    </span>
+                    Find
+                  </span>
+                  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                    <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor"/>
+                  </svg>
+                </button>
+              </legend>
+              <div class="pick two" role="radiogroup" aria-label="Which printer">
+                <label>
+                  <input type="radio" name="printer" value="virtual" checked>
+                  <span>
+                    Virtual U1
+                  </span>
+                </label>
+                <label>
+                  <input type="radio" name="printer" value="mine">
+                  <span>
+                    My U1
+                  </span>
+                </label>
+              </div>
+              <div class="step-body">
+                <div data-printer="mine">
+                  <p>
+                    With nothing on the bed, run this file. The nozzle cools down, then points at four spots on the outline so you can mark them with tape.
+                  </p>
+                  <button type="button" id="save-spot">
+                    Download the spot file
+                  </button>
+                  <p>
+                    Fix the object between the marks with double-sided tape. Then run this file. It only touches and never pushes filament.
+                  </p>
+                  <button type="button" id="save-find">
+                    Download the touch file
+                  </button>
+                  <label class="wide">
+                    When it has finished, copy the whole console from Fluidd and paste it here
+                    <textarea name="console" rows="5" spellcheck="false">
+                    </textarea>
+                  </label>
+                  <button type="button" id="read">
+                    Read the console text
+                  </button>
+                </div>
+                <p data-printer="virtual">
+                  The virtual U1 answers like a real one: every touch is a little wrong, and the size you typed is not exact. The solver never sees the true position.
+                </p>
+                <dl id="found" hidden>
+                </dl>
+              </div>
+            </fieldset>
+            <fieldset class="job-step">
+              <legend>
+                <button type="button" class="step-heading" aria-expanded="true" data-fold="3">
+                  <span>
+                    <span class="step-number">
+                      4
+                    </span>
+                    Print
+                  </span>
+                  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                    <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor"/>
+                  </svg>
+                </button>
+              </legend>
+              <div class="step-body">
+                <div id="report">
+                  <p>
+                    Find the object first. The print file is made for the exact spot where it lies.
+                  </p>
+                </div>
+                <button type="button" id="save-print" class="main" disabled>
+                  Download the print file
+                </button>
+              </div>
+              <div class="row files">
+                <button type="button" id="save-job">
+                  Save this job
+                </button>
+                <label class="button">
+                  Open a job
+                  <input id="open-job" type="file" accept="application/json,.json">
+                </label>
+              </div>
+            </fieldset>
+          </form>
+        </section>
       </div>
-    </section>
-
-    <section class="bench" id="bench" aria-label="Job settings">
-      <form id="job" autocomplete="off">
-        <fieldset>
-          <legend>1. Object</legend>
-          <div class="pick" id="examples"></div>
-          <div class="row">
-            <label>Shape <select name="shape"><option value="rectangle">Rectangle</option><option value="circle">Circle</option></select></label>
-            <label>Height <input name="height" type="number" step="0.1" min="3" max="60"> mm</label>
+      <article class="notes">
+        <section id="how" class="sequence">
+          <h2>
+            From crooked
+            <br>
+            to lined up.
+          </h2>
+          <ol class="how-steps">
+            <li>
+<svg class="how-picture" viewBox="0 0 235 145" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="55" y="22" width="125" height="90" rx="5" transform="rotate(-9 118 67)"/><path d="M45 125h145M45 120v10m145-10v10" stroke-dasharray="3 4"/></svg>
+              <span>
+                1
+              </span>
+              <h3>
+                Place it
+              </h3>
+              <p>
+                A tile, a coaster, a panel. Put it on the bed and enter its size.
+              </p>
+            </li>
+            <li>
+<svg class="how-picture" viewBox="0 0 235 145" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="55" y="22" width="125" height="90" rx="5"/><circle cx="117" cy="67" r="31"/><path d="m117 34 10 23 23 10-23 10-10 23-10-23-23-10 23-10Z"/></svg>
+              <span>
+                2
+              </span>
+              <h3>
+                Make it yours
+              </h3>
+              <p>
+                Choose a design and four filaments. Leave a little room at the edge.
+              </p>
+            </li>
+            <li>
+<svg class="how-picture" viewBox="0 0 235 145" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="55" y="22" width="125" height="90" rx="5"/><path d="M48 17h139v101H48Z" stroke="#ff5a3c"/><path d="M20 67h32m130 0h32M117 0v20m0 94v25" stroke-dasharray="3 4"/><circle cx="52" cy="67" r="3"/><circle cx="182" cy="67" r="3"/></svg>
+              <span>
+                3
+              </span>
+              <h3>
+                Find the edges
+              </h3>
+              <p>
+                The nozzle touches opposite sides and measures the top.
+              </p>
+            </li>
+            <li>
+<svg class="how-picture" viewBox="0 0 235 145" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="55" y="22" width="125" height="90" rx="5"/><circle cx="117" cy="67" r="32" stroke="#5b8cff"/><path d="m117 37 8 22 23 8-23 8-8 22-8-22-23-8 23-8Z" stroke="#ffc23d"/><circle cx="117" cy="67" r="9" stroke="#35c48b"/></svg>
+              <span>
+                4
+              </span>
+              <h3>
+                Print on it
+              </h3>
+              <p>
+                Check it has stayed put. Then lay the design on its measured surface.
+              </p>
+            </li>
+          </ol>
+        </section>
+        <section class="comparison">
+          <div>
+            <h2>
+              A small shift.
+              <br>
+              A visible difference.
+            </h2>
+            <p>
+              The same virtual object and design. One print uses the intended position. The other uses the measured position.
+            </p>
           </div>
-          <div class="row" data-for="rectangle">
-            <label>Width <input name="width" type="number" step="0.1"> mm</label>
-            <label>Depth <input name="depth" type="number" step="0.1"> mm</label>
-            <label>Corner radius <input name="corner" type="number" step="0.5" min="0"> mm</label>
+          <div class="compare-pair">
+            <figure>
+              <img id="before-render" alt="Simulation of a design printed at the intended position">
+              <figcaption>
+                Without finding it
+              </figcaption>
+            </figure>
+            <figure>
+              <img id="after-render" alt="Simulation of a design aligned to the measured object">
+              <figcaption>
+                After finding it
+              </figcaption>
+            </figure>
           </div>
-          <div class="row" data-for="circle"><label>Diameter <input name="diameter" type="number" step="0.1"> mm</label></div>
-          <label class="wide">Holes, one per line: x, y, radius from the middle <textarea name="holes" rows="2" spellcheck="false" placeholder="-35, 0, 4"></textarea></label>
-          <label class="check"><input name="heatproof" type="checkbox"> Can take a 130 °C nozzle touching it (wood, tile, stone, metal)</label>
-          <details>
-            <summary>Where it goes on the bed</summary>
-            <div class="row">
-              <label>Middle X <input name="x" type="number" step="1"> mm</label>
-              <label>Middle Y <input name="y" type="number" step="1"> mm</label>
-            </div>
-            <div class="row">
-              <label>I can place it within <input name="within" type="number" step="0.5" min="0.5" max="5"> mm</label>
-              <label>and <input name="withinDeg" type="number" step="0.5" min="0" max="5"> degrees</label>
-            </div>
-          </details>
-        </fieldset>
-
-        <fieldset>
-          <legend>2. Design</legend>
-          <div class="pick" id="designs"></div>
-          <label class="wide" data-design="text">Text <input name="text" type="text" maxlength="24"></label>
-          <label class="wide" data-design="picture">Picture <input name="picture" type="file" accept="image/*"></label>
-          <div class="row">
-            <label>Size <input name="size" type="number" step="1" min="5" max="250"> mm</label>
-            <label>Turn <input name="turn" type="number" step="5" min="-180" max="180"> degrees</label>
-            <label data-design="picture">Colours <input name="colourCount" type="number" min="1" max="4"></label>
+        </section>
+        <section class="principle">
+          <h2>
+            Why two sides
+            <br>
+            find the middle.
+          </h2>
+          <svg class="measure-diagram" viewBox="0 0 640 270" role="img" aria-label="Equal touch errors on opposite sides cancel when finding the middle">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="currentColor"/>
+              </marker>
+            </defs>
+            <g fill="none" stroke="#64676b">
+              <path d="M100 65V230M540 65V230M320 20V250" stroke-dasharray="3 5"/>
+              <path d="M100 220H540" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+            </g>
+            <rect x="180" y="65" width="280" height="125" rx="9" fill="#181a1d" stroke="#c6c9cd" transform="rotate(-5 320 128)"/>
+            <g stroke="#ff5a3c" fill="none">
+              <path d="M100 120H175M465 120H540" marker-end="url(#arrow)"/>
+              <circle cx="175" cy="120" r="5"/>
+              <circle cx="465" cy="120" r="5"/>
+            </g>
+            <g fill="#b9bdc4" font-size="17" font-family="Outfit Variable, sans-serif">
+              <text x="80" y="45">
+                Touch
+              </text>
+              <text x="510" y="45">
+                Touch
+              </text>
+              <text x="334" y="36">
+                Middle
+              </text>
+              <text x="230" y="252">
+                Equal errors cancel out
+              </text>
+            </g>
+          </svg>
+          <p>
+            A nozzle has a width and a ruler has an error, so one touch cannot tell you where an edge is. PrintOnto touches opposite sides. Both errors push the two sides apart by the same amount, so the middle and the angle stay right even when neither error is known.
+          </p>
+          <p>
+            The top is measured too, and every printed line follows it. A tilted or slightly domed top is fine.
+          </p>
+          <p>
+            Before the print starts, the U1 touches the top in five places and then all four sides, each time with just enough travel to reach them. If the object was moved, one touch finds nothing and the printer stops before any plastic comes out.
+          </p>
+        </section>
+        <section id="results">
+          <h2>
+            What the tests show.
+          </h2>
+          <div id="figures" class="figures">
           </div>
-          <label class="check" data-design="picture"><input name="skipBackground" type="checkbox"> Leave the background empty</label>
-          <div class="row colours" data-design="palette">
-            <label>Head 1 <input name="c0" type="color"></label><label>Head 2 <input name="c1" type="color"></label>
-            <label>Head 3 <input name="c2" type="color"></label><label>Head 4 <input name="c3" type="color"></label>
-          </div>
-          <details>
-            <summary>Print settings</summary>
-            <div class="row">
-              <label>Layers <input name="layers" type="number" min="1" max="5"></label>
-              <label>Nozzle <input name="temperature" type="number" min="190" max="260"> °C</label>
-              <label>Bed <input name="bed" type="number" min="0" max="70"> °C</label>
-              <label>Bare edge <input name="edge" type="number" min="1" max="20" step="0.5"> mm</label>
-            </div>
-          </details>
-        </fieldset>
-
-        <fieldset>
-          <legend>3. Find</legend>
-          <div class="pick two" role="radiogroup" aria-label="Which printer">
-            <label><input type="radio" name="printer" value="virtual" checked> <span>Virtual U1</span></label>
-            <label><input type="radio" name="printer" value="mine"> <span>My U1</span></label>
-          </div>
-          <div data-printer="mine">
-            <p>With nothing on the bed, run this file. The nozzle cools down, then points at four spots on the outline so you can mark them with tape.</p>
-            <button type="button" id="save-spot">Download the spot file</button>
-            <p>Fix the object between the marks with double-sided tape. Then run this file. It only touches and never pushes filament.</p>
-            <button type="button" id="save-find">Download the touch file</button>
-            <label class="wide">When it has finished, copy the whole console from Fluidd and paste it here <textarea name="console" rows="5" spellcheck="false"></textarea></label>
-            <button type="button" id="read">Read the console text</button>
-          </div>
-          <p data-printer="virtual">The virtual U1 answers like a real one: every touch is a little wrong, and the size you typed is not exact. The solver never sees the true position.</p>
-          <dl id="found" hidden></dl>
-        </fieldset>
-
-        <fieldset>
-          <legend>4. Print</legend>
-          <div id="report"><p>Find the object first. The print file is made for the exact spot where it lies.</p></div>
-          <button type="button" id="save-print" class="main" disabled>Download the print file</button>
-          <div class="row files">
-            <button type="button" id="save-job">Save this job</button>
-            <label class="button">Open a job <input id="open-job" type="file" accept="application/json,.json"></label>
-          </div>
-        </fieldset>
-      </form>
-    </section>
-  </div>
-
-  <article class="notes">
-    <section>
-      <h2>How it finds things</h2>
-      <p>A nozzle has a width and a ruler has an error, so one touch cannot tell you where an edge is. PrintOnto touches opposite sides. Both errors push the two sides apart by the same amount, so the middle and the angle stay right even when neither error is known.</p>
-      <p>The top is measured too, and every printed line follows it. A tilted or slightly domed top is fine.</p>
-      <p>Before the print starts, the U1 touches the top in five places and then all four sides, each time with just enough travel to reach them. If the object was moved, one touch finds nothing and the printer stops before any plastic comes out.</p>
-    </section>
-    <section>
-      <h2>What the tests show</h2>
-      <p id="evidence"></p>
-      <table>
-        <caption>What happens when something goes wrong, in Snapmaker's own firmware with a virtual object</caption>
-        <thead><tr><th scope="col">The object was</th><th scope="col">Result</th></tr></thead>
-        <tbody id="mishaps"></tbody>
-      </table>
-    </section>
-    <section>
-      <h2>What nobody has tested yet</h2>
-      <p>No part of this has run on a real U1. These are the open questions, and the repository has a test plan that answers them one by one, starting with checks that cannot damage anything.</p>
-      <ul>
-        <li>Does the nozzle sensor feel wood, tile and plastic as well as it feels Snapmaker's metal plate?</li>
-        <li>Does tape hold the object still while its sides are touched?</li>
-        <li>Does the plastic stick, and does it need a primer?</li>
-      </ul>
-      <p><a href="https://github.com/LSUDOKO/printonto">Read the code, the test plan and the source of every number</a></p>
-    </section>
-  </article>
-</main>
-<script type="module" src="/src/site/main.ts"></script>
-</body>
+          <p id="evidence">
+          </p>
+          <table>
+            <caption>
+              What happens when something goes wrong, in Snapmaker's own firmware with a virtual object
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  The object was
+                </th>
+                <th scope="col">
+                  Result
+                </th>
+              </tr>
+            </thead>
+            <tbody id="mishaps">
+            </tbody>
+          </table>
+        </section>
+        <section id="questions">
+          <img class="filament-art" src="./brand/filament.webp" alt="">
+          <h2>
+            What nobody
+            <br>
+            has tested yet.
+          </h2>
+          <p>
+            No part of this has run on a real U1. These are the open questions, and the repository has a test plan that answers them one by one, starting with checks that cannot damage anything.
+          </p>
+          <ul>
+            <li>
+              Does the nozzle sensor feel wood, tile and plastic as well as it feels Snapmaker's metal plate?
+            </li>
+            <li>
+              Does tape hold the object still while its sides are touched?
+            </li>
+            <li>
+              Does the plastic stick, and does it need a primer?
+            </li>
+          </ul>
+          <p>
+            <a href="https://github.com/LSUDOKO/printonto">
+              Read the code, the test plan and the source of every number
+            </a>
+          </p>
+        </section>
+      </article>
+    </main>
+    <footer>
+      <a class="brand" href="#try">
+        <span class="nav-word">printonto</span>
+      </a>
+      <p>
+        Print on things you already own.
+      </p>
+      <div>
+        <a href="https://github.com/LSUDOKO/printonto">
+          GitHub
+        </a>
+        <a href="https://github.com/LSUDOKO/printonto/blob/main/docs/GUIDE.md">
+          Guide
+        </a>
+        <a href="https://github.com/LSUDOKO/printonto/blob/main/LICENSE">
+          GPL-3.0
+        </a>
+      </div>
+    </footer>
+    <script type="module" src="./src/site/main.ts">
+    </script>
+  </body>
 </html>

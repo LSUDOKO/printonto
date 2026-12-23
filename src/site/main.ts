@@ -1,4 +1,4 @@
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/outfit';
 import './style.css';
 import accuracy from '../../docs/evidence/accuracy.json';
 import jobsRun from '../../docs/evidence/firmware-jobs.json';
@@ -32,7 +32,7 @@ const EXAMPLES = {
 } satisfies Record<string, { object: ObjectSpec; design: string; size: number }>;
 const DESIGNS = ['Rosette', 'Compass', 'Dials', 'Text', 'Picture'];
 const PALETTES: Record<string, Palette> = {
-  Rosette: ['#1f3a93', '#f0482e', '#ffbe2e', '#2fa37c'], Compass: ['#1f3a93', '#2fa37c', '#ffbe2e', '#f0482e'], Dials: ['#f3f6f5', '#ffbe2e', '#f0482e', '#5fc7a2'],
+  Rosette: ['#5B8CFF', '#FF5A3C', '#FFC23D', '#35C48B'], Compass: ['#5B8CFF', '#35C48B', '#FFC23D', '#FF5A3C'], Dials: ['#f3f6f5', '#FFC23D', '#FF5A3C', '#35C48B'],
 };
 
 let chosen = 'Rosette', picture: HTMLImageElement | undefined, opened: Design | undefined;
@@ -75,7 +75,7 @@ function readDesign(object: ObjectSpec): Design {
   } else if (chosen === 'Text') {
     const words = field('text').value.trim();
     if (!words) throw new Refusal('text', 'Type the text to print.');
-    const font = '800 200px "Archivo Variable"', probe = document.createElement('canvas').getContext('2d')!;
+    const font = '800 200px "Outfit Variable"', probe = document.createElement('canvas').getContext('2d')!;
     probe.font = font;
     const wide = probe.measureText(words).width;
     d = traceImage(words, drawn((g, w, h) => {
@@ -154,7 +154,7 @@ function showFound(object: ObjectSpec, place: Placement, m: Measured) {
     ['Off the mark by', `${Math.hypot(pose.x - place.x, pose.y - place.y).toFixed(2)} mm`], ['Typical fit of the touches', `${fitError.toFixed(3)} mm`],
   ];
   if (virtual()) rows.push(['True error of the result', `${Math.hypot(pose.x - truth.pose.x, pose.y - truth.pose.y).toFixed(3)} mm${round ? '' : ` and ${Math.abs(pose.deg - truth.pose.deg).toFixed(3)}°`}`]);
-  $('found').replaceChildren(...rows.flatMap(([k, v]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = k!; d.textContent = v!; return [t, d]; }));
+  $('found').replaceChildren(...rows.flatMap(([k, v]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = k!; d.textContent = v!; const row = document.createElement('div'); row.append(t, d); return [row]; }));
   $('found').hidden = false;
   scene.setFound(pose); register(undefined); buttons();
 }
@@ -162,7 +162,7 @@ function showFound(object: ObjectSpec, place: Placement, m: Measured) {
 async function find() {
   const object = attempt(readObject), place = readPlace();
   if (!object || !attempt(() => planTouches(object, place))) return;
-  forget(); buttons(true);
+  forget(); focusStep(2); buttons(true);
   const mine = run, touches = planTouches(object, place), text = virtualConsole(object, place, truth, seeded(seed));
   // Play the touches in about five seconds, then read the console text exactly as if a printer had written it.
   const m = attempt(() => measure(object, place, text));
@@ -184,6 +184,7 @@ async function find() {
   scene.moveHead(undefined);
   if (!m) { buttons(); return; }
   showFound(object, place, m);
+  focusStep(3);
   say('Found it. The red line is where the solver says it is.');
   await makePrint();
 }
@@ -209,6 +210,7 @@ async function makePrint() {
   box.replaceChildren(...lines.map((t) => { const e = document.createElement('p'); e.textContent = t; return e; }),
     Object.assign(document.createElement('ol'), { className: 'heads' }));
   box.lastElementChild!.replaceChildren(...p.colours.flatMap((c, i) => { if (!c) return []; const li = document.createElement('li'); li.style.setProperty('--c', c); li.textContent = `Head ${i + 1}`; return [li]; }));
+  focusStep(3);
 }
 
 const shades = (p: Print) => p.colours.map((c) => c ?? '#000000');
@@ -242,7 +244,7 @@ async function lay() {
   if (!p) return;
   const object = readObject(), mine = ++run;
   $<HTMLInputElement>('blind').checked = false;
-  scene.clearTouches(); scene.setFound(undefined);
+  scene.clearTouches(); scene.setFound(found.found.pose);
   scene.setPose(real());
   scene.setPrint(p.laid, shades(p), DEFAULTS.lineWidth, lift(object));
   buttons(true); say('Printing, about 200 times faster than a real U1.');
@@ -262,7 +264,7 @@ async function lay() {
 function blind(on: boolean) {
   attempt(() => {
     const object = readObject(), place = readPlace(), pose = real();
-    if (!on) { if (print && found) { scene.setPrint(print.laid, shades(print), DEFAULTS.lineWidth, lift(object)); scene.setPose(real()); } else scene.setPrint(undefined, [], 0, () => 0); say(''); return; }
+    if (!on) { scene.setFound(found?.found.pose); if (print && found) { scene.setPrint(print.laid, shades(print), DEFAULTS.lineWidth, lift(object)); scene.setPose(real()); } else scene.setPrint(undefined, [], 0, () => 0); say(''); return; }
     const perfect = measure(object, place, virtualConsole(object, place, { ...USUAL, pose: place, noise: { side: 0, top: 0 } }, seeded(1)));
     const p = makePrintFile(object, place, perfect, readDesign(object), { ...readSettings(), layers: 1 });
     // From bed coordinates back into the frame of the real, crooked object.
@@ -296,7 +298,8 @@ $('save-spot').onclick = () => attempt(() => {
 $('read').onclick = () => attempt(() => {
   forget();   // first, so that a failed run never leaves an older print file on offer
   const object = readObject(), place = readPlace(), m = measure(object, place, field('console').value);
-  showFound(object, place, m); scene.setPose(m.found.pose);
+  showFound(object, place, m);
+  focusStep(3); scene.setPose(m.found.pose);
   say('Found it. The object is shown where your printer touched it.');
   void makePrint();
 });
@@ -352,8 +355,8 @@ function show() {
 }
 function choice(name: string, act: () => void) { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.onclick = act; return b; }
 
-$('examples').replaceChildren(...Object.entries(EXAMPLES).map(([name, e]) => choice(name, () => { hiddenDeg = 0; hiddenSettings = DEFAULTS; fillObject(e.object); field('size').valueAsNumber = e.size; choose(e.design); crooked(); })));
-$('designs').replaceChildren(...DESIGNS.map((name) => choice(name, () => { choose(name); void redesign(); })));
+$('examples').replaceChildren(...Object.entries(EXAMPLES).map(([name, e]) => choice(name, () => { focusStep(0); hiddenDeg = 0; hiddenSettings = DEFAULTS; fillObject(e.object); field('size').valueAsNumber = e.size; choose(e.design); crooked(); })));
+$('designs').replaceChildren(...DESIGNS.map((name) => choice(name, () => { focusStep(1); choose(name); void redesign(); })));
 
 async function redesign() {
   run++; print = undefined;
@@ -365,7 +368,7 @@ const OBJECT_FIELDS = ['shape', 'height', 'width', 'depth', 'corner', 'diameter'
 form.addEventListener('submit', (e) => e.preventDefault());
 form.addEventListener('change', async (e) => {
   const t = e.target as HTMLInputElement;
-  if (t.name === 'printer') { show(); reset(); return; }
+  if (t.name === 'printer') { show(); reset(); focusStep(2); return; }
   if (t.name === 'picture' && t.files?.[0]) {
     const img = new Image(); img.src = URL.createObjectURL(t.files[0]);
     try { await img.decode(); picture = img; } catch { say('This file is not a picture the browser can open.', true); return; }
@@ -374,7 +377,7 @@ form.addEventListener('change', async (e) => {
   show();
   if (OBJECT_FIELDS.includes(t.name)) reset(['x', 'y'].includes(t.name) ? readPlace() : undefined); else void redesign();
 });
-$('crooked').onclick = crooked;
+$('crooked').onclick = () => { crooked(); focusStep(2); };
 $('find').onclick = () => void find();
 $('lay').onclick = () => void lay();
 $<HTMLInputElement>('blind').onchange = (e) => { run++; scene.moveHead(undefined); buttons(); blind((e.target as HTMLInputElement).checked); };
@@ -399,6 +402,8 @@ $('view').addEventListener('keydown', (e) => {
 {
   const worst = Math.max(...jobsRun.map((j) => j.worstMm)), blindMean = jobsRun.reduce((s, j) => s + j.withoutTouch.meanMm, 0) / jobsRun.length;
   const moves = jobsRun.reduce((s, j) => s + j.printingMoves, 0), crashes = jobsRun.reduce((s, j) => s + j.crashes, 0);
+  $('figures').innerHTML = `<div class="figure-main"><strong>${worst.toFixed(2)}<small> mm</small></strong><span>Worst printed move error in virtual firmware</span></div>
+    <div class="figure-context"><p><b>${jobsRun.length} jobs</b><span>Run through Snapmaker's U1 firmware</span></p><p><b>${blindMean.toFixed(1)} mm</b><span>Average error without finding the object first</span></p></div>`;
   $('evidence').textContent = `${jobsRun.length} jobs ran through Snapmaker's U1 firmware against objects in random spots. The worst of ${moves.toLocaleString('en')} printed moves landed ${worst.toFixed(2)} mm from where it belonged. Without finding the object first, the average was ${blindMean.toFixed(1)} mm. ${crashes === 0 ? 'The nozzle and the head body hit nothing.' : `There were ${crashes} crashes.`} A further ${accuracy.accuracy.reduce((s, a) => s + a.runs, 0).toLocaleString('en')} placements were solved without the firmware, with a worst error of ${Math.max(...accuracy.accuracy.map((a) => a.worstMm)).toFixed(2)} mm. All of this is simulation.`;
   const plain = (o: string) => (o === 'finished' ? 'Printed as normal' : o === 'accepted' ? 'Found as normal' : o.startsWith('refused') ? 'The app refused to make a print file' : 'The printer stopped');
   $('mishaps').replaceChildren(...mishaps.filter((m) => /^(moved (0|0\.2|1|8) mm to the right|turned (0\.5|10) degrees|lifted|swapped|taken|never|6 mm|domed|sliding)/.test(m.what)).map((m) => {
@@ -407,9 +412,115 @@ $('view').addEventListener('keydown', (e) => {
   }));
 }
 
+// Keep every outcome, arranged in two short semantic tables on wider screens.
+const outcomeTable = $('mishaps').closest('table')!;
+const outcomeColumns = document.createElement('div');
+outcomeColumns.className = 'mishap-columns';
+outcomeTable.before(outcomeColumns);
+const continued = outcomeTable.cloneNode(true) as HTMLTableElement;
+continued.querySelector('tbody')!.removeAttribute('id');
+const allRows = [...outcomeTable.querySelectorAll('tbody tr')];
+continued.querySelector('tbody')!.replaceChildren(...allRows.slice(Math.ceil(allRows.length / 2)));
+continued.querySelector('caption')!.textContent = 'More outcomes from the same simulation';
+continued.querySelector('caption')!.className = 'sr-only';
+const outcomeCaption = document.createElement('p');
+outcomeCaption.className = 'outcome-caption';
+outcomeCaption.textContent = outcomeTable.querySelector('caption')!.textContent;
+outcomeColumns.before(outcomeCaption);
+outcomeTable.querySelector('caption')!.className = 'sr-only';
+outcomeColumns.append(outcomeTable, continued);
+
 const first = EXAMPLES.Tile;
 for (const [k, v] of Object.entries({ x: 160, y: 150, within: 5, withinDeg: 5, width: 98, depth: 98, corner: 3, diameter: 100, size: first.size, turn: 0, colourCount: 4, layers: DEFAULTS.layers, temperature: DEFAULTS.temperature, bed: DEFAULTS.bed, edge: DEFAULTS.edge })) field(k).valueAsNumber = v;
 field('text').value = 'Hello'; field('skipBackground').checked = true;
 truth = { ...USUAL, pose: readPlace() };
 fillObject(first.object); choose(first.design);
-void document.fonts.load('600 40px "Archivo Variable"').finally(crooked);
+void document.fonts.load('600 40px "Outfit Variable"').finally(crooked);
+
+const sections = [...form.querySelectorAll<HTMLElement>('fieldset')];
+function unfold(i: number, open = true) {
+  const section = sections[i]!;
+  const body = section.querySelector<HTMLElement>('.step-body')!;
+  body.id = `step-body-${i}`; body.hidden = !open;
+  section.querySelector('[data-fold]')!.setAttribute('aria-controls', body.id);
+  section.querySelector('[data-fold]')!.setAttribute('aria-expanded', String(open));
+}
+function focusStep(i: number) {
+  unfold(i);
+  document.querySelectorAll<HTMLElement>('[data-step]').forEach((b, n) => {
+    b.classList.toggle('active', n === i);
+    b.setAttribute('aria-current', n === i ? 'step' : 'false');
+  });
+  sections.forEach((s, n) => s.classList.toggle('active', n === i));
+  const panel = $('bench'), section = sections[i === 3 ? 2 : i]!;
+  panel.scrollTo({ top: panel.scrollTop + section.getBoundingClientRect().top - panel.getBoundingClientRect().top - (panel.querySelector('.panel-chrome')!.clientHeight + 12),
+    behavior: 'instant' });
+}
+document.querySelectorAll<HTMLElement>('[data-step]').forEach(b => b.onclick = () => focusStep(Number(b.dataset.step)));
+document.querySelectorAll<HTMLElement>('[data-fold]').forEach(b => b.onclick = () => {
+  const i = Number(b.dataset.fold);
+  if (b.getAttribute('aria-expanded') === 'false') focusStep(i); else unfold(i, false);
+});
+for (let i = 1; i < 4; i++) unfold(i, false);
+focusStep(0);
+for (const el of document.querySelectorAll<HTMLElement>('button, .button, .glass, .bench, .deck')) {
+  el.addEventListener('pointermove', e => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--gx', `${(e.clientX - r.left) / r.width * 100}%`);
+    el.style.setProperty('--gy', `${(e.clientY - r.top) / r.height * 100}%`);
+  });
+}
+// Two real renders of the same scene, captured once without changing the visible job.
+async function comparison() {
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'width:360px;height:252px';
+  const host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:-10000px;width:360px;height:252px';
+  host.append(canvas); document.body.append(host);
+  const preview = createScene(canvas, true), object = EXAMPLES.Tile.object;
+  const place: Placement = { x: 160, y: 150, deg: 0, within: 5, withinDeg: 5 };
+  const pose = { x: 163, y: 147, deg: 4 };
+  try {
+    await preview.ready;
+    preview.setObject(object, place); preview.setPose(pose);
+    const measured = measure(object, place, virtualConsole(object, place,
+      { ...USUAL, pose: place, noise: { side: 0, top: 0 } }, seeded(1)));
+    const print = makePrintFile(object, place, measured, rosette(44, PALETTES.Rosette!), DEFAULTS);
+    for (const [id, offset] of [['before-render', true], ['after-render', false]] as const) {
+      const laid = print.laid.map(line => ({ ...line, line: line.line.map(point =>
+        offset ? toObject(pose, toBed(place, point)) : point) }));
+      preview.setPrint(laid, shades(print), DEFAULTS.lineWidth, () => 8.7);
+      await next();
+      $<HTMLImageElement>(id).src = preview.snapshot();
+    }
+  } finally { preview.dispose(); host.remove(); }
+}
+const comparisonObserver = new IntersectionObserver(entries => {
+  if (!entries.some(e => e.isIntersecting)) return;
+  comparisonObserver.disconnect();
+  void document.fonts.ready.then(comparison);
+}, { rootMargin: '250px' });
+comparisonObserver.observe(document.querySelector('.comparison')!);
+
+const menu = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
+menu.onclick = () => {
+  const open = menu.getAttribute('aria-expanded') !== 'true';
+  menu.setAttribute('aria-expanded', String(open));
+  menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  document.querySelector('.nav')!.classList.toggle('is-open', open);
+  if (open) document.querySelector<HTMLAnchorElement>('#nav-links a')!.focus();
+};
+document.querySelectorAll('#nav-links a').forEach(a => a.addEventListener('click', () => {
+  menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Open navigation');
+  document.querySelector('.nav')!.classList.remove('is-open');
+}));
+document.querySelector('.nav')!.addEventListener('keydown', e => {
+  if ((e as KeyboardEvent).key !== 'Escape') return;
+  menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Open navigation');
+  document.querySelector('.nav')!.classList.remove('is-open'); menu.focus();
+});
+
+const brandObserver = new IntersectionObserver(([entry]) => {
+  document.querySelector('.nav')!.classList.toggle('show-word', !entry!.isIntersecting);
+}, { rootMargin: '-80px 0px 0px 0px' });
+brandObserver.observe(document.querySelector('.title .mark')!);

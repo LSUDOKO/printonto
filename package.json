@@ -4,6 +4,13 @@
   "description": "Find a real object on the Snapmaker U1 bed by touch, then print a four-colour design that lines up with it.",
   "type": "module",
   "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LSUDOKO/printonto.git"
+  },
+  "homepage": "https://github.com/LSUDOKO/printonto#readme",
+  "bugs": "https://github.com/LSUDOKO/printonto/issues",
+  "private": true,
   "engines": {
     "node": ">=22.12"
   },
@@ -18,7 +25,7 @@
     "evidence": "tsx scripts/evidence.ts"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
     "clipper2-ts": "^3.0.1",
     "three": "^0.188.0"
   },
