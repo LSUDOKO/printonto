@@ -120,7 +120,6 @@ function forget() {
   buttons();
 }
 function buttons(busy = false) {
-  document.querySelectorAll('[data-step]').forEach((b, i) => b.classList.toggle('active', i === (found ? 3 : 0))); 
   $<HTMLButtonElement>('find').disabled = busy || !virtual(); $<HTMLButtonElement>('lay').disabled = busy || !found; $<HTMLButtonElement>('crooked').disabled = busy;
   $('find').classList.toggle('main', !found); $('lay').classList.toggle('main', !!found);
 }
@@ -163,7 +162,7 @@ function showFound(object: ObjectSpec, place: Placement, m: Measured) {
 async function find() {
   const object = attempt(readObject), place = readPlace();
   if (!object || !attempt(() => planTouches(object, place))) return;
-  forget(); buttons(true);
+  forget(); focusStep(2); buttons(true);
   const mine = run, touches = planTouches(object, place), text = virtualConsole(object, place, truth, seeded(seed));
   // Play the touches in about five seconds, then read the console text exactly as if a printer had written it.
   const m = attempt(() => measure(object, place, text));
@@ -244,7 +243,7 @@ async function lay() {
   if (!p) return;
   const object = readObject(), mine = ++run;
   $<HTMLInputElement>('blind').checked = false;
-  scene.clearTouches(); scene.setFound(undefined);
+  scene.clearTouches(); scene.setFound(found.found.pose);
   scene.setPose(real());
   scene.setPrint(p.laid, shades(p), DEFAULTS.lineWidth, lift(object));
   buttons(true); say('Printing, about 200 times faster than a real U1.');
@@ -264,7 +263,7 @@ async function lay() {
 function blind(on: boolean) {
   attempt(() => {
     const object = readObject(), place = readPlace(), pose = real();
-    if (!on) { if (print && found) { scene.setPrint(print.laid, shades(print), DEFAULTS.lineWidth, lift(object)); scene.setPose(real()); } else scene.setPrint(undefined, [], 0, () => 0); say(''); return; }
+    if (!on) { scene.setFound(found?.found.pose); if (print && found) { scene.setPrint(print.laid, shades(print), DEFAULTS.lineWidth, lift(object)); scene.setPose(real()); } else scene.setPrint(undefined, [], 0, () => 0); say(''); return; }
     const perfect = measure(object, place, virtualConsole(object, place, { ...USUAL, pose: place, noise: { side: 0, top: 0 } }, seeded(1)));
     const p = makePrintFile(object, place, perfect, readDesign(object), { ...readSettings(), layers: 1 });
     // From bed coordinates back into the frame of the real, crooked object.
@@ -355,8 +354,8 @@ function show() {
 }
 function choice(name: string, act: () => void) { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.onclick = act; return b; }
 
-$('examples').replaceChildren(...Object.entries(EXAMPLES).map(([name, e]) => choice(name, () => { hiddenDeg = 0; hiddenSettings = DEFAULTS; fillObject(e.object); field('size').valueAsNumber = e.size; choose(e.design); crooked(); })));
-$('designs').replaceChildren(...DESIGNS.map((name) => choice(name, () => { choose(name); void redesign(); })));
+$('examples').replaceChildren(...Object.entries(EXAMPLES).map(([name, e]) => choice(name, () => { focusStep(0); hiddenDeg = 0; hiddenSettings = DEFAULTS; fillObject(e.object); field('size').valueAsNumber = e.size; choose(e.design); crooked(); })));
+$('designs').replaceChildren(...DESIGNS.map((name) => choice(name, () => { focusStep(1); choose(name); void redesign(); })));
 
 async function redesign() {
   run++; print = undefined;
@@ -368,7 +367,7 @@ const OBJECT_FIELDS = ['shape', 'height', 'width', 'depth', 'corner', 'diameter'
 form.addEventListener('submit', (e) => e.preventDefault());
 form.addEventListener('change', async (e) => {
   const t = e.target as HTMLInputElement;
-  if (t.name === 'printer') { show(); reset(); return; }
+  if (t.name === 'printer') { show(); reset(); focusStep(2); return; }
   if (t.name === 'picture' && t.files?.[0]) {
     const img = new Image(); img.src = URL.createObjectURL(t.files[0]);
     try { await img.decode(); picture = img; } catch { say('This file is not a picture the browser can open.', true); return; }
@@ -377,7 +376,7 @@ form.addEventListener('change', async (e) => {
   show();
   if (OBJECT_FIELDS.includes(t.name)) reset(['x', 'y'].includes(t.name) ? readPlace() : undefined); else void redesign();
 });
-$('crooked').onclick = crooked;
+$('crooked').onclick = () => { crooked(); focusStep(2); };
 $('find').onclick = () => void find();
 $('lay').onclick = () => void lay();
 $<HTMLInputElement>('blind').onchange = (e) => { run++; scene.moveHead(undefined); buttons(); blind((e.target as HTMLInputElement).checked); };
@@ -402,7 +401,8 @@ $('view').addEventListener('keydown', (e) => {
 {
   const worst = Math.max(...jobsRun.map((j) => j.worstMm)), blindMean = jobsRun.reduce((s, j) => s + j.withoutTouch.meanMm, 0) / jobsRun.length;
   const moves = jobsRun.reduce((s, j) => s + j.printingMoves, 0), crashes = jobsRun.reduce((s, j) => s + j.crashes, 0);
-  $('figures').innerHTML = `<div><strong>${jobsRun.length}</strong><span>Jobs in virtual firmware</span></div><div><strong>${worst.toFixed(2)}<small> mm</small></strong><span>Worst printed move error</span></div><div><strong>${blindMean.toFixed(1)}<small> mm</small></strong><span>Average without finding it</span></div>`;
+  $('figures').innerHTML = `<div class="figure-main"><strong>${worst.toFixed(2)}<small> mm</small></strong><span>Worst printed move error in virtual firmware</span></div>
+    <div class="figure-context"><p><b>${jobsRun.length} jobs</b><span>Run through Snapmaker's U1 firmware</span></p><p><b>${blindMean.toFixed(1)} mm</b><span>Average error without finding the object first</span></p></div>`;
   $('evidence').textContent = `${jobsRun.length} jobs ran through Snapmaker's U1 firmware against objects in random spots. The worst of ${moves.toLocaleString('en')} printed moves landed ${worst.toFixed(2)} mm from where it belonged. Without finding the object first, the average was ${blindMean.toFixed(1)} mm. ${crashes === 0 ? 'The nozzle and the head body hit nothing.' : `There were ${crashes} crashes.`} A further ${accuracy.accuracy.reduce((s, a) => s + a.runs, 0).toLocaleString('en')} placements were solved without the firmware, with a worst error of ${Math.max(...accuracy.accuracy.map((a) => a.worstMm)).toFixed(2)} mm. All of this is simulation.`;
   const plain = (o: string) => (o === 'finished' ? 'Printed as normal' : o === 'accepted' ? 'Found as normal' : o.startsWith('refused') ? 'The app refused to make a print file' : 'The printer stopped');
   $('mishaps').replaceChildren(...mishaps.filter((m) => /^(moved (0|0\.2|1|8) mm to the right|turned (0\.5|10) degrees|lifted|swapped|taken|never|6 mm|domed|sliding)/.test(m.what)).map((m) => {
@@ -418,27 +418,85 @@ truth = { ...USUAL, pose: readPlace() };
 fillObject(first.object); choose(first.design);
 void document.fonts.load('600 40px "Outfit Variable"').finally(crooked);
 
+const sections = [...form.querySelectorAll<HTMLElement>('fieldset')];
+function unfold(i: number, open = true) {
+  const section = sections[i]!;
+  const body = section.querySelector<HTMLElement>('.step-body')!;
+  body.id = `step-body-${i}`; body.hidden = !open;
+  section.querySelector('[data-fold]')!.setAttribute('aria-controls', body.id);
+  section.querySelector('[data-fold]')!.setAttribute('aria-expanded', String(open));
+}
 function focusStep(i: number) {
-  const panel = $('bench'), section = form.querySelectorAll('fieldset')[i]!;
-  panel.scrollTo({ top: section.offsetTop - form.offsetTop, behavior: still.matches ? 'instant' : 'smooth' });
-  document.querySelectorAll<HTMLElement>('[data-step]').forEach((b, n) => b.classList.toggle('active', n === i));
+  unfold(i);
+  document.querySelectorAll<HTMLElement>('[data-step]').forEach((b, n) => {
+    b.classList.toggle('active', n === i);
+    b.setAttribute('aria-current', n === i ? 'step' : 'false');
+  });
+  sections.forEach((s, n) => s.classList.toggle('active', n === i));
+  const panel = $('bench'), section = sections[i]!;
+  panel.scrollTo({ top: panel.scrollTop + section.getBoundingClientRect().top - panel.getBoundingClientRect().top - (panel.querySelector('.panel-chrome')!.clientHeight + 12),
+    behavior: still.matches ? 'instant' : 'smooth' });
 }
 document.querySelectorAll<HTMLElement>('[data-step]').forEach(b => b.onclick = () => focusStep(Number(b.dataset.step)));
-for (const el of document.querySelectorAll<HTMLElement>('button, .button, .glass')) el.addEventListener('pointermove', e => {
-  const r = el.getBoundingClientRect(); el.style.setProperty('--gx', `${(e.clientX-r.left)/r.width*100}%`); el.style.setProperty('--gy', `${(e.clientY-r.top)/r.height*100}%`);
+document.querySelectorAll<HTMLElement>('[data-fold]').forEach(b => b.onclick = () => {
+  const i = Number(b.dataset.fold);
+  if (b.getAttribute('aria-expanded') === 'false') focusStep(i); else unfold(i, false);
 });
+for (let i = 1; i < 4; i++) unfold(i, false);
+focusStep(0);
+for (const el of document.querySelectorAll<HTMLElement>('button, .button, .glass, .bench, .deck')) {
+  el.addEventListener('pointermove', e => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--gx', `${(e.clientX - r.left) / r.width * 100}%`);
+    el.style.setProperty('--gy', `${(e.clientY - r.top) / r.height * 100}%`);
+  });
+}
 // Two real renders of the same scene, captured once without changing the visible job.
 async function comparison() {
-  const c = document.createElement('canvas'); c.style.cssText = 'width:600px;height:360px';
-  const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-10000px;width:600px;height:360px'; host.append(c); document.body.append(host);
-  const preview = createScene(c), o = EXAMPLES.Tile.object, place = readPlace();
-  preview.setObject(o, place); preview.setPose({ x:163,y:147,deg:4 });
-  const m = measure(o, place, virtualConsole(o, place, {...USUAL, pose:place, noise:{side:0,top:0}}, seeded(1)));
-  const p = makePrintFile(o, place, m, rosette(44, PALETTES.Rosette!), DEFAULTS);
-  for (const [id, offset] of [['before-render',true],['after-render',false]] as const) {
-    preview.setPrint(p.laid.map(l => ({...l,line:l.line.map(q => offset ? toObject({x:163,y:147,deg:4},toBed(place,q)) : q)})),shades(p),DEFAULTS.lineWidth,()=>8.7);
-    await next(); $<HTMLImageElement>(id).src = preview.snapshot();
-  }
-  preview.dispose(); host.remove();
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'width:600px;height:420px';
+  const host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:-10000px;width:600px;height:420px';
+  host.append(canvas); document.body.append(host);
+  const preview = createScene(canvas, true), object = EXAMPLES.Tile.object;
+  const place: Placement = { x: 160, y: 150, deg: 0, within: 5, withinDeg: 5 };
+  const pose = { x: 163, y: 147, deg: 4 };
+  try {
+    await preview.ready;
+    preview.setObject(object, place); preview.setPose(pose);
+    const measured = measure(object, place, virtualConsole(object, place,
+      { ...USUAL, pose: place, noise: { side: 0, top: 0 } }, seeded(1)));
+    const print = makePrintFile(object, place, measured, rosette(44, PALETTES.Rosette!), DEFAULTS);
+    for (const [id, offset] of [['before-render', true], ['after-render', false]] as const) {
+      const laid = print.laid.map(line => ({ ...line, line: line.line.map(point =>
+        offset ? toObject(pose, toBed(place, point)) : point) }));
+      preview.setPrint(laid, shades(print), DEFAULTS.lineWidth, () => 8.7);
+      await next();
+      $<HTMLImageElement>(id).src = preview.snapshot();
+    }
+  } finally { preview.dispose(); host.remove(); }
 }
-void document.fonts.ready.then(comparison);
+const comparisonObserver = new IntersectionObserver(entries => {
+  if (!entries.some(e => e.isIntersecting)) return;
+  comparisonObserver.disconnect();
+  void document.fonts.ready.then(comparison);
+}, { rootMargin: '250px' });
+comparisonObserver.observe(document.querySelector('.comparison')!);
+
+const menu = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
+menu.onclick = () => {
+  const open = menu.getAttribute('aria-expanded') !== 'true';
+  menu.setAttribute('aria-expanded', String(open));
+  menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  document.querySelector('.nav')!.classList.toggle('is-open', open);
+  if (open) document.querySelector<HTMLAnchorElement>('#nav-links a')!.focus();
+};
+document.querySelectorAll('#nav-links a').forEach(a => a.addEventListener('click', () => {
+  menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Open navigation');
+  document.querySelector('.nav')!.classList.remove('is-open');
+}));
+document.querySelector('.nav')!.addEventListener('keydown', e => {
+  if ((e as KeyboardEvent).key !== 'Escape') return;
+  menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Open navigation');
+  document.querySelector('.nav')!.classList.remove('is-open'); menu.focus();
+});
