@@ -77,11 +77,30 @@ export function toolHead() {
   rim.rotation.x = Math.PI / 2;
   for (let i = -2; i <= 2; i++) add(new THREE.BoxGeometry(11, 0.5, 0.55), shell, 0, -6.8, 29 + i * 2);
   add(new THREE.SphereGeometry(1.8, 12, 8), alloy, 0, -6.7, 29);
-  const tube = add(new THREE.CylinderGeometry(1.1, 1.1, 17, 12), alloy, 0, 0, 49);
-  tube.rotation.x = Math.PI / 2;
-  head.scale.setScalar(0.68);
-  head.visible = false;
+  // Heat sink fins, and the filament going in at the top through its guide tube.
+  for (let i = 0; i < 5; i++) add(new THREE.BoxGeometry(12, 11, 0.7), alloy, 0, 1, 11.4 + i * 1.35);
+  const way = new THREE.CatmullRomCurve3([[0, 3, 40], [0, 4, 58], [0, 14, 78], [0, 34, 92], [0, 60, 98]].map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+  add(new THREE.TubeGeometry(way, 32, 1.1, 10), band, 0, 0, 0);
+  add(new THREE.CylinderGeometry(2.6, 3.2, 5, 20), dark, 0, 3, 41).rotation.x = Math.PI / 2;
+  head.scale.setScalar(0.9);
   return { head, band };
+}
+
+/** The rails that carry the head. The beam follows it, the frame stands still. */
+export function gantry() {
+  const beam = new THREE.Group(), frame = new THREE.Group();
+  const steel = new THREE.MeshStandardMaterial({ color: '#c3c7cd', metalness: 0.55, roughness: 0.24 });
+  const black = new THREE.MeshStandardMaterial({ color: '#23272e', roughness: 0.45 });
+  const add = (to: THREE.Group, g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
+    const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; to.add(o); return o;
+  };
+  for (const z of [24, 36]) add(beam, new THREE.CylinderGeometry(1.7, 1.7, 302, 16), steel, 135, 17, z).rotation.z = Math.PI / 2;
+  for (const x of [-15, 285]) {
+    add(beam, new THREE.BoxGeometry(14, 22, 24), black, x, 17, 30);
+    add(frame, new THREE.CylinderGeometry(2.4, 2.4, 350, 16), steel, x, 145, 38);
+  }
+  add(frame, new THREE.BoxGeometry(316, 12, 16), black, 135, 322, 30);
+  return { beam, frame };
 }
 
 /** Fine mineral grain for the stone coaster, generated locally. */
