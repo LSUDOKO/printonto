@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/LSUDOKO/printonto.git"
   },
-  "homepage": "https://github.com/LSUDOKO/printonto#readme",
+  "homepage": "https://printonto.pages.dev",
   "bugs": "https://github.com/LSUDOKO/printonto/issues",
   "private": true,
   "engines": {

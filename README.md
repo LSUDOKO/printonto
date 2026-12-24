@@ -8,6 +8,8 @@
 <p align="center"><b>Print on things you already own.</b><br>
 The Snapmaker U1 touches an object to find exactly where it lies, then prints four colours lined up with it.</p>
 
+<p align="center"><a href="https://printonto.pages.dev"><b>Try it in your browser: printonto.pages.dev</b></a></p>
+
 <p align="center">
   <a href="https://github.com/LSUDOKO/printonto/actions/workflows/check.yml"><img alt="Tests" src="https://github.com/LSUDOKO/printonto/actions/workflows/check.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/LSUDOKO/printonto/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/LSUDOKO/printonto?style=flat-square&color=ff5a3c"></a>
@@ -69,7 +71,9 @@ These numbers rest on [assumptions](docs/CLAIMS.md#what-the-simulation-assumes),
 
 ## Try it
 
-With Docker:
+Open **[printonto.pages.dev](https://printonto.pages.dev)**. Nothing to install, and your files stay in your browser.
+
+Or run your own copy with Docker:
 
 ```sh
 docker run --rm -p 8080:8080 ghcr.io/lsudoko/printonto
