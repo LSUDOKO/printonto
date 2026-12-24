@@ -1,0 +1,36 @@
+[
+ {
+  "name": "portrait",
+  "layers": 3,
+  "finished": true,
+  "crashes": 0,
+  "printingMoves": 101374,
+  "meanMm": 0.038,
+  "worstMm": 0.039,
+  "heightWorstMm": 0.023,
+  "withoutTouch": {
+   "meanMm": 2,
+   "worstMm": 3.04
+  },
+  "headChanges": 9,
+  "minutes": 79,
+  "grams": 10
+ },
+ {
+  "name": "wave",
+  "layers": 3,
+  "finished": true,
+  "crashes": 0,
+  "printingMoves": 79722,
+  "meanMm": 0.012,
+  "worstMm": 0.017,
+  "heightWorstMm": 0.03,
+  "withoutTouch": {
+   "meanMm": 3.04,
+   "worstMm": 5.02
+  },
+  "headChanges": 9,
+  "minutes": 63,
+  "grams": 3.5
+ }
+]

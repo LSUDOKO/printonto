@@ -23,6 +23,8 @@ const num = (name: string) => field(name).valueAsNumber;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 const EXAMPLES = {
+  Portrait: { object: { shape: { kind: 'rectangle', width: 110, depth: 140, corner: 3 }, height: 8, holes: [], heatproof: true }, design: 'Portrait', size: 104 },
+  Wave: { object: { shape: { kind: 'rectangle', width: 140, depth: 100, corner: 3 }, height: 8, holes: [], heatproof: true }, design: 'Wave', size: 134 },
   Tile: { object: { shape: { kind: 'rectangle', width: 98, depth: 98, corner: 3 }, height: 8, holes: [], heatproof: true }, design: 'Rosette', size: 88 },
   Coaster: { object: { shape: { kind: 'circle', diameter: 100 }, height: 6, holes: [], heatproof: true }, design: 'Compass', size: 92 },
   'Control panel': {
@@ -30,16 +32,21 @@ const EXAMPLES = {
     design: 'Dials', size: 100,
   },
 } satisfies Record<string, { object: ObjectSpec; design: string; size: number }>;
-const DESIGNS = ['Rosette', 'Compass', 'Dials', 'Text', 'Picture'];
+const DESIGNS = ['Portrait', 'Wave', 'Rosette', 'Compass', 'Dials', 'Text', 'Picture'];
 const PALETTES: Record<string, Palette> = {
   Rosette: ['#5B8CFF', '#FF5A3C', '#FFC23D', '#35C48B'], Compass: ['#5B8CFF', '#35C48B', '#FFC23D', '#FF5A3C'], Dials: ['#f3f6f5', '#FFC23D', '#FF5A3C', '#35C48B'],
 };
 
+/** Paintings in the public domain, drawn again in four flat colours. Clear pixels stay bare tile. See public/art/README.md. */
+const ART: Record<string, HTMLImageElement> = Object.fromEntries(['Portrait', 'Wave'].map((name) => {
+  const img = new Image(); img.src = `./art/${name.toLowerCase()}.png`; return [name, img];
+}));
 let chosen = 'Rosette', picture: HTMLImageElement | undefined, opened: Design | undefined;
 /** Fields a job file can have and the form does not show. They must survive opening and saving, because they are part of the job's name. */
 let hiddenDeg = 0, hiddenSettings: Settings = DEFAULTS;
 let truth: Truth, found: Measured | undefined, print: (Print & { report: { ok: boolean } }) | undefined, seed = 11, run = 0;
 const scene = createScene($<HTMLCanvasElement>('view'));
+Object.assign($('view'), { look: scene.look });
 
 // --- form to job --------------------------------------------------------------------------------------------------------
 function readObject(): ObjectSpec {
@@ -82,6 +89,10 @@ function readDesign(object: ObjectSpec): Design {
       g.font = font; g.setTransform(w / (wide * 1.06), 0, 0, w / (wide * 1.06), w / 2, h / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = colours[0]; g.fillText(words, 0, 8);
     }, (wide * 1.06) / 230), 1, size, false);
     d.regions = d.regions.slice(0, 1).map((r) => ({ ...r, colour: colours[0] }));
+  } else if (ART[chosen]) {
+    const p = ART[chosen]!;
+    if (!p.complete || !p.naturalWidth) throw new Refusal('picture', 'This picture is still loading. Try again in a moment.');
+    d = traceImage(chosen, drawn((g, w, h) => g.drawImage(p, 0, 0, w, h), p.naturalWidth / p.naturalHeight), 4, size, false);
   } else {
     if (!picture) throw new Refusal('picture', 'Choose a picture. Flat colours and clear shapes work best.');
     const p = picture;
@@ -348,7 +359,7 @@ function show() {
   for (const e of form.querySelectorAll<HTMLElement>('[data-for]')) e.hidden = e.dataset.for !== field('shape').value;
   for (const e of form.querySelectorAll<HTMLElement>('[data-design]')) {
     const d = e.dataset.design;
-    e.hidden = d === 'palette' ? ['Picture', 'Job file'].includes(chosen) : d !== chosen.toLowerCase();
+    e.hidden = d === 'palette' ? ['Picture', 'Job file', ...Object.keys(ART)].includes(chosen) : d !== chosen.toLowerCase();
   }
   for (const e of form.querySelectorAll<HTMLElement>('[data-printer]')) e.hidden = (e.dataset.printer === 'virtual') !== virtual();
   $('save-print').textContent = virtual() ? 'Save the simulated file as text' : 'Download the print file';

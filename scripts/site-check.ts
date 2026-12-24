@@ -54,9 +54,9 @@ const tests: Record<string, () => Promise<void>> = {
     if (shots) await p.screenshot({ path: `${shots}/blind.png` });
     await accessible(p, 'desktop');
   },
-  async 'control panel, coaster and text all make a file'() {
+  async 'pictures, control panel, coaster and text all make a file'() {
     const p = await open();
-    for (const [object, design] of [['Control panel', 'Dials'], ['Coaster', 'Compass'], ['Coaster', 'Text']] as const) {
+    for (const [object, design] of [['Portrait', 'Portrait'], ['Wave', 'Wave'], ['Control panel', 'Dials'], ['Coaster', 'Compass'], ['Coaster', 'Text']] as const) {
       await p.click(`#examples >> text=${object}`); await p.click(`#designs >> text=${design}`);
       await p.click('#find'); await ready(p);
       assert.match(await p.locator('#report').innerText(), /Safety check passed/, `${object}, ${design}`);

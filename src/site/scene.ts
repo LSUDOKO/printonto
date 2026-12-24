@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { toBed, type ObjectSpec, type Placement, type Point, type Pose } from '../core/object.ts';
 import type { Laid } from '../core/print.ts';
 import type { Touch } from '../core/touches.ts';
-import { bedTexture, outline, stoneTexture, toolHead } from './materials.ts';
+import { bedTexture, gantry, outline, stoneTexture, toolHead } from './materials.ts';
 
 const RED = '#FF5A3C';
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,12 +24,18 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
   camera.up.set(0, 0, 1);
   const orbit = new OrbitControls(camera, canvas);
   Object.assign(orbit, { maxPolarAngle: 1.4, minPolarAngle: 0.2, minDistance: 120, maxDistance: 900, enablePan: false, enableDamping: true, enableZoom: false });
-  // No reflection map: compiling its shaders takes half a minute without a graphics card. A lamp behind the
-  // object, seen as a soft highlight, makes the glaze instead.
-  scene.add(new THREE.HemisphereLight('#ffffff', '#8d939f', 1.15));
-  const sun = new THREE.DirectionalLight('#ffffff', 1.5);
+  // Reflections only with a graphics card: without one, compiling their shaders takes half a minute.
+  const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+  const fast = !detail && !!info && !/swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+  if (fast) {
+    const maker = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment();
+    scene.environment = maker.fromScene(room, 0.03).texture; scene.environmentIntensity = 0.32; scene.environmentRotation.x = Math.PI / 2;
+    room.dispose(); maker.dispose();
+  }
+  scene.add(new THREE.HemisphereLight('#ffffff', '#8d939f', fast ? 0.75 : 1.15));
+  const sun = new THREE.DirectionalLight('#ffffff', fast ? 1.25 : 1.5);
   sun.position.set(40, 60, 290); sun.target.position.set(150, 145, 0); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0001; sun.shadow.radius = 4;
+  sun.shadow.mapSize.setScalar(fast ? 4096 : 1024); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0001; sun.shadow.radius = 4;
   Object.assign(sun.shadow.camera, { left: -190, right: 190, top: 190, bottom: -190, near: 10, far: 650 });
   scene.add(sun, sun.target);
   const lamp = new THREE.PointLight('#f4f7ff', 0.5, 0, 0);
@@ -47,9 +54,17 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
   const spot = new THREE.Group(), thing = new THREE.Group(), marks = new THREE.Group();
   const solved = new THREE.Group(), plastic = new THREE.Group();
   scene.add(spot, thing, marks, solved, plastic);
-  const { head, band } = toolHead(); scene.add(head);
+  const { head, band } = toolHead(); head.visible = false; scene.add(head);
+  // Four heads wait at the back, as on the U1. The one in use leaves its place empty.
+  const parked = [0, 1, 2, 3].map((i) => { const t = toolHead(); t.head.position.set(57 + i * 52, 292, 6); scene.add(t.head); return t; });
+  const { beam, frame: rails } = gantry(); scene.add(beam, rails);
+  // They would stand behind the page's title, so only the free camera shows them all.
+  let whole = false;
+  const showHeads = (tool?: number) => { parked.forEach((t, i) => { t.head.visible = whole && i !== tool; }); rails.visible = whole; beam.visible = whole || tool !== undefined; };
+  showHeads();
   let object: ObjectSpec, place: Placement, found: Pose | undefined;
   let frame = 0, disposed = false, thingMesh: THREE.Mesh | undefined;
+  let inUse: number | undefined;
   let headMotion: { from: THREE.Vector3; to: THREE.Vector3; start: number } | undefined;
   let outlineStart = 0, outlineLine: THREE.Line | undefined;
   const overlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -88,6 +103,7 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
       head.position.lerpVectors(headMotion.from, headMotion.to, t * t * (3 - 2 * t));
       if (t === 1) headMotion = undefined; else moving = true;
     }
+    beam.position.set(0, head.visible ? head.position.y : 276, head.visible ? head.position.z : 6);
     if (outlineLine && !still.matches) {
       const t = Math.min(1, (performance.now() - outlineStart) / 650);
       outlineLine.geometry.setDrawRange(0, Math.ceil(t * outlineLine.geometry.getAttribute('position').count));
@@ -168,7 +184,8 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
     snapshot() { renderer.render(scene, camera); return canvas.toDataURL('image/webp'); },
     dispose() {
       disposed = true; cancelAnimationFrame(frame); observer.disconnect(); orbit.dispose(); overlay.remove();
-      for (const g of [spot, thing, marks, solved, plastic, head]) clear(g);
+      for (const g of [spot, thing, marks, solved, plastic, head, beam, rails, ...parked.map((t) => t.head)]) clear(g);
+      scene.environment?.dispose();
       bed.geometry.dispose(); for (const m of bed.material) m.dispose(); bedMap.dispose();
       stone.dispose(); renderer.dispose();
     },
@@ -186,13 +203,20 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
       const objectUV = g.getAttribute('uv');
       for (let i = 0; i < objectUV.count; i++) objectUV.setXY(i, (objectUV.getX(i) + width / 2) / width, (objectUV.getY(i) + depth / 2) / depth);
       const coaster = o.shape.kind === 'circle';
-      const top = new THREE.MeshStandardMaterial({ color: coaster ? '#eeebe2' : o.heatproof ? '#f4f4f0' : '#3d5068', map: coaster ? stone : null, roughness: coaster ? 0.8 : 0.34 });
+      const top = new THREE.MeshStandardMaterial({ color: coaster ? '#eeebe2' : o.heatproof ? (fast ? '#dedcd6' : '#f4f4f0') : '#3d5068', map: coaster ? stone : null, roughness: coaster ? 0.8 : fast && o.heatproof ? 0.16 : 0.34 });
       const side = new THREE.MeshStandardMaterial({ color: o.heatproof ? '#e6e6e0' : '#63778c', roughness: 0.45 });
       thingMesh = new THREE.Mesh(g, [top, side]); thingMesh.position.z = b;
       thingMesh.castShadow = thingMesh.receiveShadow = true; thing.add(thingMesh);
       const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(outline(o.shape, 0.8).getPoints(48)), new THREE.LineDashedMaterial({ color: '#b1b5be', dashSize: 3, gapSize: 2 }));
       ring.computeLineDistances(); ring.position.z = 0.2; spot.add(ring); put(spot, place);
       centre = place; aim();
+    },
+    /** Puts the camera `far` mm from a point, `turn` and `up` in degrees. `side` and `drop` move the picture, as a share of its size. For scripts/film.ts. */
+    look(x: number, y: number, z: number, turn: number, up: number, far: number, side = 0, drop = 0) {
+      const w = canvas.clientWidth, h = canvas.clientHeight, a = turn * Math.PI / 180, e = up * Math.PI / 180;
+      whole = true; showHeads(inUse); orbit.minDistance = 10; orbit.enableDamping = false; orbit.maxPolarAngle = 1.55;
+      orbit.target.set(x, y, z); camera.position.set(x + far * Math.cos(e) * Math.sin(a), y - far * Math.cos(e) * Math.cos(a), z + far * Math.sin(e));
+      camera.setViewOffset(w, h, -side * w, -drop * h, w, h); orbit.update(); draw();
     },
     setPose(p: Pose) { put(thing, p); put(plastic, p); draw(); },
     setFound(p: Pose | undefined) {
@@ -209,17 +233,18 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.15, 6, 24), new THREE.MeshBasicMaterial({ color: '#8b9098' }));
       ring.position.set(at.x, at.y, z + 0.2); marks.add(ring); draw();
     },
-    moveHead(p: Point | undefined, z = 0, colour = '#f2f3f4') {
+    moveHead(p: Point | undefined, z = 0, colour = '#f2f3f4', tool = 0) {
       if (p) {
         const target = new THREE.Vector3(p.x, p.y, z);
         if (head.visible && !still.matches) headMotion = { from: head.position.clone(), to: target, start: performance.now() };
         else { head.position.copy(target); headMotion = undefined; }
         band.color.set(colour); band.emissive.set(colour);
       } else headMotion = undefined;
-      head.visible = !!p; draw();
+      head.visible = !!p; inUse = p ? tool : undefined; showHeads(inUse); draw();
     },
     setPrint(laid: Laid[] | undefined, colours: string[], width: number, z: (p: Point, layer: number) => number) {
       clear(plastic); ends = []; strip = undefined; tools = colours;
+      parked.forEach((t, i) => { const c = colours[i] ?? '#f2f3f4'; t.band.color.set(c); t.band.emissive.set(c); });
       if (laid) { const r = ribbons(laid, colours, width, z); strip = r.mesh; ends = r.ends; plastic.add(r.mesh); }
       draw();
     },
@@ -227,7 +252,7 @@ export function createScene(canvas: HTMLCanvasElement, detail = false) {
       if (!strip || !ends.length) return;
       const n = Math.round(part * ends.length); strip.geometry.setDrawRange(0, n * 24);
       const e = ends[Math.max(0, n - 1)]!;
-      if (part < 1) api.moveHead(toBed(pose, e.p), e.z, tools[e.tool]); else api.moveHead(undefined);
+      if (part < 1) api.moveHead(toBed(pose, e.p), e.z, tools[e.tool], e.tool); else api.moveHead(undefined);
     },
   };
 

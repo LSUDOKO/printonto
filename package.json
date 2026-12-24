@@ -1,6 +1,6 @@
 {
   "name": "printonto",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Find a real object on the Snapmaker U1 bed by touch, then print a four-colour design that lines up with it.",
   "type": "module",
   "license": "GPL-3.0-only",

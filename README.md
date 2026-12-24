@@ -16,21 +16,25 @@ The Snapmaker U1 touches an object to find exactly where it lies, then prints fo
   <img alt="Status: simulation only" src="https://img.shields.io/badge/status-simulation%20only-ffc23d?style=flat-square">
 </p>
 
-<img src="docs/images/find-and-print.gif" alt="A tile lies crooked on the virtual bed. The nozzle touches its top and sides, the found outline appears with its measurements, and a four-colour rosette is printed in line with the tile" width="100%">
+<img src="docs/images/portrait.gif" alt="A white tile lies crooked on the virtual bed. The nozzle touches its top and sides, then prints a four-colour portrait lined up with the tile. The camera moves in until the single printed lines can be seen" width="100%">
 
 > [!IMPORTANT]
 > **Simulation. Not printed on a real U1 yet.** I do not own one. Every file runs through Snapmaker's own U1 firmware with a virtual object on the bed, and all numbers here come from there. If you have a U1, the [test plan](docs/TESTERS.md) starts with checks that cannot damage anything.
 
 ## The problem
 
-A slicer assumes the bed is empty. A tile, a coaster or a control panel lies wherever your hand put it, a few millimetres off and a little turned. Print on it anyway and the design misses.
+A slicer assumes the bed is empty. A tile, a coaster or a control panel lies wherever your hand put it, a few millimetres off and a little turned. Print on it anyway and the picture misses.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/blind.webp" alt="The rosette is off centre and turned against the tile"><br><b>Without finding the object.</b> The design lands where the tile should have been.</td>
-<td width="50%"><img src="docs/images/printed.webp" alt="The rosette is centred on the tile"><br><b>With PrintOnto.</b> The design lands on the tile, turned the same way.</td>
+<td width="50%"><img src="docs/images/blind.webp" alt="The portrait is off centre, turned against the tile and hangs over its edge"><br><b>Without finding the object.</b> The portrait lands where the tile should have been.</td>
+<td width="50%"><img src="docs/images/printed.webp" alt="The portrait sits straight on the tile"><br><b>With PrintOnto.</b> The portrait lands on the tile, turned the same way.</td>
 </tr>
 </table>
+
+<img src="docs/images/portrait-close.webp" alt="Close-up of the simulated portrait. Every printed line of the face can be seen" width="100%">
+
+Every line in these pictures is a move from the real print file, drawn where the simulated nozzle would lay it. The portrait takes four heads, about 10 g of filament and about 79 minutes. It ran through Snapmaker's firmware with all three layers: no crash, worst place error [0.039 mm](docs/evidence/art.json).
 
 ## How it works
 
@@ -83,7 +87,16 @@ Drag the tile, press **Find it**, then **Print on it**. To use your own U1, choo
 
 <table>
 <tr>
-<td width="68%"><img src="docs/images/dials.webp" alt="Dials printed around the three holes of a control panel"><br><b>Around holes that are already there.</b> Dials on a control panel, lined up with its three holes.</td>
+<td width="50%"><img src="docs/images/wave.webp" alt="The Great Wave in four colours on a wide white tile"><br><b>A picture on a wide tile.</b> The bare tile is the fifth colour.</td>
+<td width="50%"><img src="docs/images/panel.webp" alt="Dials printed around the three holes of a control panel"><br><b>Around holes that are already there.</b> Dials on a control panel, lined up with its three holes.</td>
+</tr>
+</table>
+
+Portrait after Johannes Vermeer, wave after Katsushika Hokusai, both in the public domain ([sources](public/art/README.md)). Your own picture works too: choose **Picture** in step 2.
+
+<table>
+<tr>
+<td width="68%"><img src="docs/images/app.webp" alt="The app with the portrait on a tile, the settings and the result of the safety check"><br><b>The app.</b> Describe the object, find it, print on it.</td>
 <td width="32%"><img src="docs/images/phone.webp" alt="The app on a phone"><br><b>On a phone.</b> The same app next to the printer.</td>
 </tr>
 </table>
