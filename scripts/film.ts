@@ -110,6 +110,15 @@ const measured = (p: Page, on: boolean) => p.evaluate((o) => { document.querySel
 const TILE: View = [159, 148, 6, -14, 46, 330, 0.02, -0.05];
 const EYES: View = [146, 158, 8, -34, 22, 105, 0.06, -0.02];
 
+if (what === 'pictures') {
+  const picture = async (name: string, size: [number, number], options = {}) => {
+    const p = await open(...size, { reducedMotion: 'reduce', ...options });
+    await pick(p, 'Portrait'); await found(p); await press(p, '#lay'); await says(p, 'Done');
+    await p.mouse.move(5, 5); await p.waitForTimeout(700); await p.screenshot({ path: join(out, `${name}.png`) }); await p.close();
+  };
+  await Promise.all([picture('app', [1440, 860]), picture('phone', [390, 844], { deviceScaleFactor: 2, isMobile: true, hasTouch: true })]);
+}
+
 if (what === 'gifs') {
   const palette = (video: string, name: string, width: number) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', video, '-vf', `scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`, join(out, `${name}.gif`)]);
   const only = process.argv[4];
@@ -134,8 +143,12 @@ if (what === 'cover') {
   await p.evaluate(() => { document.querySelector('#cap')!.innerHTML = 'Print on things you already own.'; });
   r.camera([156, 146, 6, -26, 40, 262, 0.13, -0.02]); await r.wait(1200); await p.screenshot({ path: join(out, 'cover.png') });
   await p.evaluate(() => { document.querySelector('#cap')!.innerHTML = ''; });
-  r.camera(EYES); await r.wait(500); await p.screenshot({ path: join(out, 'portrait-close.png') });
-  await printed(p, 'Wave'); r.camera([152, 146, 6, 14, 38, 220]); await r.wait(500); await p.screenshot({ path: join(out, 'wave.png') });
+  const shoot = async (name: string, view: View) => { r.camera(view); await r.wait(500); await p.screenshot({ path: join(out, `${name}.png`) }); };
+  const above: View = [159, 147, 6, 0, 58, 300, 0.03, 0.01];
+  await shoot('portrait-close', EYES); await shoot('printed', above);
+  await unseen(p, async () => { await press(p, '#blind'); await says(p, 'Printed where'); }); await shoot('blind', above);
+  await printed(p, 'Wave'); await shoot('wave', [154, 146, 6, 8, 40, 225, 0, 0.02]);
+  await printed(p, 'Control panel'); await shoot('panel', [156, 149, 4, -10, 40, 200, 0, 0.02]);
   await r.end();
 }
 
