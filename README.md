@@ -8,7 +8,7 @@
 <p align="center"><b>Print on things you already own.</b><br>
 The Snapmaker U1 touches an object to find exactly where it lies, then prints four colours lined up with it.</p>
 
-<p align="center"><a href="https://printonto.pages.dev"><b>Try it in your browser: printonto.pages.dev</b></a></p>
+<p align="center"><a href="https://printonto.pages.dev"><b>Try it in your browser: printonto.pages.dev</b></a> &nbsp;|&nbsp; <a href="https://youtu.be/otPO79sLnGY"><b>Watch the film (75 seconds)</b></a></p>
 
 <p align="center">
   <a href="https://github.com/LSUDOKO/printonto/actions/workflows/check.yml"><img alt="Tests" src="https://github.com/LSUDOKO/printonto/actions/workflows/check.yml/badge.svg?branch=main"></a>
@@ -22,6 +22,8 @@ The Snapmaker U1 touches an object to find exactly where it lies, then prints fo
 
 > [!IMPORTANT]
 > **Simulation. Not printed on a real U1 yet.** I do not own one. Every file runs through Snapmaker's own U1 firmware with a virtual object on the bed, and all numbers here come from there. If you have a U1, the [test plan](docs/TESTERS.md) starts with checks that cannot damage anything.
+
+<a href="https://youtu.be/otPO79sLnGY"><img src="docs/images/film.webp" alt="Watch the film on YouTube, 75 seconds: a print head draws a four-colour portrait on a tile, in simulation" width="100%"></a>
 
 ## The problem
 

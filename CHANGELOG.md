@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - The app is online at https://printonto.pages.dev.
 - It opens with the portrait.
+- A 75 second film: https://youtu.be/otPO79sLnGY.
 
 ## [0.2.0] - 2026-12-24
 
