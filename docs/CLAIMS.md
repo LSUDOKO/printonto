@@ -54,6 +54,7 @@ The first line matters most. With three times that spread, 0.03 mm, the app refu
 | Claim | Kind | Where |
 | --- | --- | --- |
 | 24 of 24 jobs finished without a crash, worst place error 0.081 mm | simulated, Snapmaker's firmware | [firmware-jobs.json](evidence/firmware-jobs.json) |
+| The portrait and the wave, three layers each, finished without a crash, worst place errors 0.039 and 0.017 mm | simulated, Snapmaker's firmware, not part of the 24 | [art.json](evidence/art.json), made by [art.ts](../scripts/art.ts) |
 | 2.3 mm average error without touching | simulated, objects put down within 3 mm and 3° | [firmware-jobs.json](evidence/firmware-jobs.json) |
 | The 98 mm tile, moved 0.3 to 20 mm or turned 0.5° to 45°, stops the print before any plastic and without a crash | simulated, Snapmaker's firmware, 20 cases | [mishaps.json](evidence/mishaps.json) |
 | A tile lifted evenly by 0.5 or 5 mm is still printed at the right height | simulated, Snapmaker's firmware | [mishaps.json](evidence/mishaps.json) |
