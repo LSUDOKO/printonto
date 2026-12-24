@@ -1,4 +1,4 @@
-/** Uses the built website in a real browser, the way a person would. Run: npm run build && npm run test:site */
+/** Uses the built website in a real browser, the way a person would. Run: npm run build && npm run test:site. Set SITE_URL to test a published copy instead. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -12,8 +12,8 @@ const TILE: ObjectSpec = { shape: { kind: 'rectangle', width: 98, depth: 98, cor
 const PLACE: Placement = { x: 160, y: 150, deg: 0, within: 5, withinDeg: 5 };
 const shots = process.env.SHOTS;
 
-const server = await preview({ preview: { port: 0, host: '127.0.0.1' } });
-const url = server.resolvedUrls!.local[0]!;
+const server = process.env.SITE_URL ? undefined : await preview({ preview: { port: 0, host: '127.0.0.1' } });
+const url = process.env.SITE_URL ?? server!.resolvedUrls!.local[0]!;
 const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args } : { channel: 'chrome', args });
 const errors: string[] = [];
@@ -65,7 +65,7 @@ const tests: Record<string, () => Promise<void>> = {
   },
   async 'own printer: three files and a job file'() {
     const p = await open();
-    await p.click('text=My U1');
+    await p.click('#examples >> text=Tile'); await p.click('text=My U1');
     assert.match((await download(p, '#save-spot')).text, /NOTHING on the bed/);
     const touch = await download(p, '#save-find');
     assert.deepEqual(check(touch.text, TILE, PLACE).problems, []);
@@ -126,6 +126,6 @@ const only = process.argv[2];
 const results = await Promise.allSettled(Object.entries(tests).filter(([k]) => !only || k.includes(only)).map(async ([name, run]) => {
   try { await run(); console.log(`pass  ${name}`); } catch (e) { console.log(`FAIL  ${name}\n${(e as Error).message}`); throw e; }
 }));
-await browser.close(); await server.close();
+await browser.close(); await server?.close();
 if (errors.length) console.log('FAIL  errors in the page', errors);
 process.exit(errors.length || results.some((r) => r.status === 'rejected') ? 1 : 0);

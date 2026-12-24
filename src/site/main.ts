@@ -441,12 +441,12 @@ outcomeColumns.before(outcomeCaption);
 outcomeTable.querySelector('caption')!.className = 'sr-only';
 outcomeColumns.append(outcomeTable, continued);
 
-const first = EXAMPLES.Tile;
+const first = EXAMPLES.Portrait;
 for (const [k, v] of Object.entries({ x: 160, y: 150, within: 5, withinDeg: 5, width: 98, depth: 98, corner: 3, diameter: 100, size: first.size, turn: 0, colourCount: 4, layers: DEFAULTS.layers, temperature: DEFAULTS.temperature, bed: DEFAULTS.bed, edge: DEFAULTS.edge })) field(k).valueAsNumber = v;
 field('text').value = 'Hello'; field('skipBackground').checked = true;
 truth = { ...USUAL, pose: readPlace() };
 fillObject(first.object); choose(first.design);
-void document.fonts.load('600 40px "Outfit Variable"').finally(crooked);
+void Promise.allSettled([document.fonts.load('600 40px "Outfit Variable"'), ART.Portrait!.decode()]).then(crooked);
 
 const sections = [...form.querySelectorAll<HTMLElement>('fieldset')];
 function unfold(i: number, open = true) {

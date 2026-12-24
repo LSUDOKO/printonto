@@ -2,6 +2,11 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions stay below 1.0 until PrintOnto has printed on a real U1.
 
+## [Unreleased]
+
+- The app is online at https://printonto.pages.dev.
+- It opens with the portrait.
+
 ## [0.2.0] - 2026-12-24
 
 Still tested in simulation only. **Not printed on a real U1 yet.**
